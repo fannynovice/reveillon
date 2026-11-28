@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accueil · Réveillon</title>
+<meta name="theme-color" content="#1B2A4A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+/* Style volontairement neutre : le thème visuel viendra plus tard. */
+:root{
+  --bg:#F6F6F4; --carte:#FFFFFF; --texte:#1D1F24; --doux:#61656F; --ligne:#DADCE0;
+  --accent:#2453C7; --accent-fond:#E7EDFB; --ok:#1E7A46; --ok-fond:#E3F3E9; --erreur:#B3261E; --erreur-fond:#FBE9E7;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15171B; --carte:#1F2228; --texte:#ECEDEF; --doux:#A3A7B0; --ligne:#353942;
+    --accent:#8EADF5; --accent-fond:#232D44; --ok:#7BD49E; --ok-fond:#1C3326; --erreur:#F2A39C; --erreur-fond:#3A2220; color-scheme:dark }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--texte); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif}
+main{max-width:680px; margin:0 auto; padding:20px max(16px, env(safe-area-inset-right)) 60px max(16px, env(safe-area-inset-left))}
+h1{font-size:24px; margin:8px 0 4px; line-height:1.2}
+h2{font-size:19px; margin:0 0 12px}
+p{margin:0 0 12px}
+a{color:var(--accent)}
+.doux{color:var(--doux); font-size:14px}
+.carte{background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; margin:16px 0}
+.pile{display:grid; gap:12px}
+.ligne{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+
+/* Étapes */
+nav.etapes{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 0 8px}
+nav.etapes a{display:block; text-align:center; padding:8px 4px; border-radius:8px; background:var(--carte); border:1px solid var(--ligne);
+  color:var(--doux); text-decoration:none; font-size:13px; line-height:1.25}
+nav.etapes a b{display:block; font-size:15px; color:var(--texte)}
+nav.etapes a[aria-current="page"]{border-color:var(--accent); background:var(--accent-fond)}
+nav.etapes a[aria-current="page"] b{color:var(--accent)}
+nav.etapes a.verrou{opacity:.45; cursor:not-allowed}
+nav.etapes a.verrou b::after{content:" 🔒"; font-size:11px}
+
+/* Formulaires */
+label{display:block; font-weight:600; font-size:14px; margin-bottom:4px}
+input[type=text], input[type=password], input[type=datetime-local], textarea, select{
+  width:100%; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--ligne); border-radius:8px; padding:10px 12px}
+textarea{min-height:90px; resize:vertical}
+fieldset{border:0; padding:0; margin:0}
+legend{font-weight:600; font-size:14px; margin-bottom:6px; padding:0}
+.radios{display:flex; flex-wrap:wrap; gap:8px}
+.radios label{display:flex; gap:6px; align-items:center; font-weight:400; border:1px solid var(--ligne); border-radius:8px; padding:8px 12px; margin:0; cursor:pointer}
+button, .bouton{font:inherit; font-weight:600; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:8px; padding:10px 16px; cursor:pointer; text-decoration:none; display:inline-block; min-height:44px}
+@media (prefers-color-scheme: dark){ button, .bouton{color:#111} }
+button.secondaire, .bouton.secondaire{background:transparent; color:var(--accent)}
+button.danger{background:transparent; color:var(--erreur); border-color:var(--erreur)}
+button.petit{padding:6px 10px; min-height:36px; font-size:14px}
+button:disabled{opacity:.55; cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* Messages */
+.msg{border-radius:8px; padding:10px 12px; margin:12px 0; font-size:15px}
+.msg.ok{background:var(--ok-fond); color:var(--ok)}
+.msg.erreur{background:var(--erreur-fond); color:var(--erreur)}
+.msg.info{background:var(--accent-fond); color:var(--accent)}
+.demo{background:#FFE58F; color:#3A2E00; text-align:center; font-size:13px; padding:6px 12px}
+
+/* Thèmes */
+.theme{display:grid; grid-template-columns:96px 1fr; gap:12px; align-items:start}
+.theme img, .theme .sans-photo{width:96px; height:96px; object-fit:cover; border-radius:8px; background:var(--bg); border:1px solid var(--ligne)}
+.theme .sans-photo{display:grid; place-items:center; color:var(--doux); font-size:12px; text-align:center}
+.theme h3{margin:0 0 4px; font-size:17px}
+.theme p{font-size:15px; color:var(--doux); margin-bottom:8px}
+.theme.choisi{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent)}
+.badge{display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px; background:var(--accent-fond); color:var(--accent)}
+.badge.ok{background:var(--ok-fond); color:var(--ok)}
+.badge.gris{background:var(--bg); color:var(--doux); border:1px solid var(--ligne)}
+.barre{height:6px; border-radius:3px; background:var(--bg); overflow:hidden; margin:6px 0}
+.barre i{display:block; height:100%; background:var(--accent)}
+
+/* Tableaux */
+.tableau{overflow-x:auto}
+table{width:100%; border-collapse:collapse; font-size:15px}
+th, td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--ligne); vertical-align:top}
+th{font-size:13px; color:var(--doux); font-weight:600}
+td.vide{color:var(--doux); font-style:italic}
+
+/* Admin : liste des invités */
+.invite{border-top:1px solid var(--ligne); padding:12px 0}
+.invite:first-child{border-top:0}
+.invite .nom{font-weight:600}
+.invite .actions{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.invite form{margin-top:10px; padding:12px; background:var(--bg); border-radius:8px}
+.lien{font-size:13px; color:var(--doux); overflow-wrap:anywhere}
+.apercu{max-width:160px; border-radius:8px; display:block; margin-top:8px}
+[hidden]{display:none!important}
+
+/* Accueil (étape 0) */
+.reponse button{min-width:140px}
+.reponse button.danger[aria-pressed="true"]{background:var(--erreur); color:#fff}
+.action{border-width:2px}
+.action.prioritaire{border-color:var(--accent); background:var(--accent-fond)}
+.action p{font-size:16px}
+.bouton.grand{display:block; text-align:center; font-size:18px; padding:14px 16px}
+.compteurs{display:grid; gap:12px; margin:16px 0}
+.compteur{padding:14px 12px; border-radius:10px; background:var(--carte); border:1px solid var(--ligne); text-align:center}
+.compteur-titre{font-size:13px; font-weight:600; color:var(--doux); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px}
+.compteur-cases{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:360px; margin:0 auto}
+.compteur-cases div{background:var(--accent-fond); border-radius:8px; padding:8px 4px}
+.compteur-cases b{display:block; font-size:26px; line-height:1.1; color:var(--accent); font-variant-numeric:tabular-nums}
+.compteur-cases span{font-size:12px; color:var(--doux)}
+.compteur.urgent .compteur-cases div{background:var(--erreur-fond)}
+.compteur.urgent .compteur-cases b{color:var(--erreur)}
+.compteur .fete{font-size:22px; font-weight:700; color:var(--accent); margin:6px 0}
+.grand-chiffre{font-size:40px; font-weight:700; line-height:1; color:var(--accent); font-variant-numeric:tabular-nums}
+.grand-chiffre small{font-size:18px; color:var(--doux); font-weight:600}
+.vote-ligne{margin:10px 0}
+.vote-ligne .ligne{justify-content:space-between}
+.vote-ligne b{font-weight:600}
+
+/* =====================================================================
+   Thème « Grand Hôtel des Neiges » (pages invités uniquement)
+   Affiche alpine Art déco : nuit bleue, crème, rouge téléphérique, or.
+   ===================================================================== */
+:root{
+  --nuit:#1B2A4A; --nuit-2:#22345A; --nuit-3:#14203A; --encre:#0D1527;
+  --creme:#F3EAD7; --rouge:#C8372D; --or:#C9A24B; --or-pale:#E6CF8E;
+  --f-deco:"Limelight", Georgia, serif;
+  --f-texte:"Josefin Sans", "Avenir Next", system-ui, sans-serif;
+  --f-plume:"Cormorant Garamond", Georgia, serif;
+  /* les jetons du site prennent les couleurs de l'hôtel (thème sombre unique) */
+  --bg:var(--nuit); --carte:var(--nuit-2); --texte:var(--creme); --doux:#C9BFA8; --ligne:rgba(201,162,75,.38);
+  --accent:var(--or-pale); --accent-fond:rgba(201,162,75,.14);
+  --ok:#A9DDB8; --ok-fond:rgba(80,160,110,.2); --erreur:#FFA79E; --erreur-fond:rgba(200,55,45,.22);
+  color-scheme:dark;
+}
+body{
+  font-family:var(--f-texte); font-size:17px; -webkit-font-smoothing:antialiased;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpolygon points='0,120 0,70 70,20 130,65 190,10 260,72 320,35 400,80 400,120' fill='%23243963'/%3E%3Cpolygon points='70,20 56,34 66,31 74,37 84,30' fill='%23F3EAD7'/%3E%3Cpolygon points='190,10 172,30 184,26 192,33 204,24' fill='%23F3EAD7'/%3E%3Cpolygon points='320,35 308,48 317,45 324,51 333,44' fill='%23F3EAD7'/%3E%3Cpolygon points='0,120 0,95 90,62 170,98 250,58 330,92 400,70 400,120' fill='%2314203A'/%3E%3C/svg%3E") bottom center / 100% 140px no-repeat,
+    radial-gradient(circle at 50% 0, rgba(230,207,142,.12), transparent 420px),
+    var(--nuit);
+  min-height:100vh;
+}
+main{padding-bottom:170px}
+/* En-tête de l'hôtel sur chaque page */
+main::before{
+  content:"Grand Hôtel des Neiges"; display:flex; align-items:center; justify-content:center; gap:12px;
+  font-weight:600; font-size:12px; letter-spacing:.32em; text-transform:uppercase; color:var(--or-pale);
+  margin:6px 0 18px; text-align:center;
+  background:linear-gradient(var(--or),var(--or)) left center/10% 1px no-repeat, linear-gradient(var(--or),var(--or)) right center/10% 1px no-repeat;
+}
+h1{font-family:var(--f-deco); font-weight:400; font-size:clamp(34px,10vw,48px); line-height:1.05; letter-spacing:.01em;
+  text-shadow:0 2px 0 var(--rouge); margin:14px 0 6px; text-wrap:balance}
+h2{font-family:var(--f-deco); font-weight:400; font-size:24px; color:var(--creme); text-wrap:balance}
+.doux{color:var(--doux)}
+a{color:var(--or-pale)}
+.carte{border-radius:4px; border:1px solid var(--ligne); box-shadow:0 10px 26px rgba(0,0,0,.25)}
+
+/* Boutons : rouge téléphérique / contour or */
+button, .bouton{font-family:var(--f-texte); font-weight:600; letter-spacing:.12em; text-transform:uppercase; font-size:14px;
+  border-radius:3px; background:var(--rouge); border:1px solid var(--rouge); color:var(--creme); padding:12px 18px}
+button:hover, .bouton:hover{background:#B02E25}
+button.secondaire, .bouton.secondaire{background:transparent; border-color:var(--or); color:var(--creme)}
+button.secondaire:hover, .bouton.secondaire:hover{background:rgba(201,162,75,.15)}
+button.danger{background:transparent; border-color:var(--erreur); color:var(--erreur)}
+button.petit{font-size:12px; letter-spacing:.1em}
+.bouton.grand{font-size:16px; padding:16px}
+
+/* Barre des étapes : plaques de l'hôtel */
+nav.etapes{gap:8px; margin:0 0 10px}
+nav.etapes a{background:transparent; border:1px solid var(--ligne); border-radius:3px; padding:12px 4px; color:var(--doux)}
+nav.etapes a b{font-family:var(--f-texte); font-weight:600; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--creme)}
+nav.etapes a[aria-current="page"]{background:var(--or); border-color:var(--or)}
+nav.etapes a[aria-current="page"] b{color:var(--encre)}
+
+/* Comptes à rebours : tableau des départs à plaquettes */
+.compteur{background:var(--nuit-3); border:1px solid var(--ligne); border-radius:4px}
+.compteur-titre{color:var(--or-pale); letter-spacing:.26em; font-size:12px}
+.compteur-cases{gap:8px}
+.compteur-cases div{position:relative; background:linear-gradient(180deg,#121C33 0 50%, var(--encre) 50% 100%); border:1px solid rgba(201,162,75,.45);
+  border-radius:5px; box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.compteur-cases div::after{content:""; position:absolute; left:0; right:0; top:42%; height:1px; background:rgba(0,0,0,.55)}
+.compteur-cases b{font-family:var(--f-deco); font-weight:400; color:var(--creme); font-size:30px}
+.compteur-cases span{color:var(--or-pale); font-size:10px; letter-spacing:.2em; text-transform:uppercase}
+.compteur.urgent .compteur-cases div{background:linear-gradient(180deg,#3A1A1E 0 50%, #2A1114 50% 100%)}
+.compteur.urgent .compteur-cases b{color:#FFB4AB}
+.compteur .fete{font-family:var(--f-deco); font-weight:400; color:var(--or-pale); font-size:28px}
+#c-an{padding:18px 12px 16px}
+#c-an .compteur-cases b{font-size:clamp(30px,9vw,42px)}
+
+/* Encadré prioritaire */
+.action.prioritaire{border-color:var(--or); background:linear-gradient(180deg, rgba(201,162,75,.16), rgba(201,162,75,.06)), var(--nuit-2)}
+.reponse button.danger[aria-pressed="true"]{background:var(--rouge); border-color:var(--rouge); color:var(--creme)}
+
+/* Chiffres et barres */
+.grand-chiffre{font-family:var(--f-deco); font-weight:400; color:var(--or-pale)}
+.grand-chiffre small{font-family:var(--f-texte); color:var(--doux)}
+.barre{background:rgba(243,234,215,.12); height:8px; border-radius:4px}
+.barre i{background:linear-gradient(90deg, var(--or), var(--or-pale))}
+.badge{background:rgba(201,162,75,.18); color:var(--or-pale); border-radius:2px; letter-spacing:.06em}
+.badge.ok{background:rgba(201,162,75,.9); color:var(--encre)}
+
+/* Étape 1 : chaque thème est une étiquette de bagage crème */
+.theme{background:var(--creme); color:var(--nuit); border:0; border-radius:4px 20px 20px 4px; position:relative; padding-left:22px}
+.theme::before{content:""; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--rouge); border-radius:4px 0 0 4px}
+.theme h3{font-family:var(--f-deco); font-weight:400; font-size:22px; color:var(--nuit)}
+.theme p, .theme .doux{color:#3C4867}
+.theme img, .theme .sans-photo{border:1px solid rgba(27,42,74,.2); border-radius:3px}
+.theme .sans-photo{background:#E9DDC4; color:#5D6B88}
+.theme .barre{background:rgba(27,42,74,.12)}
+.theme .barre i{background:var(--rouge)}
+.theme .badge{background:rgba(27,42,74,.1); color:var(--nuit)}
+.theme .badge.ok{background:var(--rouge); color:var(--creme)}
+.theme button.secondaire{color:var(--nuit); border-color:var(--nuit)}
+.theme.choisi{box-shadow:0 0 0 2px var(--or), 0 14px 30px rgba(0,0,0,.4); transform:rotate(-.6deg)}
+
+/* Formulaires */
+input[type=text], textarea{background:var(--nuit-3); border:1px solid rgba(201,162,75,.45); border-radius:3px; color:var(--creme); font-size:17px}
+input::placeholder, textarea::placeholder{color:rgba(243,234,215,.4)}
+label, legend{font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--or-pale)}
+.radios label{text-transform:none; letter-spacing:0; font-size:16px; color:var(--creme); border-color:rgba(201,162,75,.5); border-radius:999px}
+input[type=radio], input[type=checkbox]{accent-color:var(--rouge)}
+
+/* Tableau « Qui apporte quoi » */
+th{color:var(--or-pale); letter-spacing:.14em; text-transform:uppercase; font-size:11px}
+th[scope="row"]{color:var(--creme); text-transform:none; letter-spacing:0; font-size:15px}
+td.vide{font-family:var(--f-plume); font-size:17px}
+
+/* Messages et bandeau démo */
+.msg{border-radius:3px; border-left:3px solid currentColor}
+.demo{background:var(--or); color:var(--encre)}
+@media (prefers-reduced-motion:reduce){ .theme.choisi{transform:none} }
+</style>
+</head>
+<body>
+<main>
+  <!-- Décompte du réveillon, tout en haut -->
+  <div class="compteur" id="c-an" role="timer" aria-label="Temps restant avant le nouvel an" style="margin:0 0 16px">
+    <div class="compteur-titre">Réveillon : nouvel an dans</div>
+    <div class="compteur-cases" id="c-an-cases">
+      <div><b id="an-j">0</b><span>jours</span></div>
+      <div><b id="an-h">00</b><span>heures</span></div>
+      <div><b id="an-m">00</b><span>min</span></div>
+      <div><b id="an-s">00</b><span>sec</span></div>
+    </div>
+    <p class="fete" id="c-an-fete" hidden>Bonne année 2027 !</p>
+  </div>
+  <div id="etapes"></div>
+  <h1>Bienvenue !</h1>
+  <p class="doux" id="bonjour">Chargement…</p>
+  <div id="msg" class="msg" hidden role="status"></div>
+
+  <div id="contenu" hidden>
+    <!-- Action prioritaire : voter (vote ouvert) ou dire ce qu'on apporte (vote clos) -->
+    <section class="carte action" id="action" aria-label="Prochaine étape"></section>
+
+    <div class="compteurs">
+      <div class="compteur" id="c-vote" role="timer" aria-label="Temps restant avant la fin du vote" hidden>
+        <div class="compteur-titre">Fin du vote du thème dans</div>
+        <div class="compteur-cases">
+          <div><b id="vo-j">0</b><span>jours</span></div>
+          <div><b id="vo-h">00</b><span>heures</span></div>
+          <div><b id="vo-m">00</b><span>min</span></div>
+          <div><b id="vo-s">00</b><span>sec</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="carte">
+      <h2>Les invités</h2>
+      <p class="grand-chiffre"><span id="nb-acceptes">0</span> <small>sur <span id="nb-invites">0</span> ont accepté l’invitation</small></p>
+      <p class="doux" id="detail-invites"></p>
+    </section>
+
+    <section class="carte">
+      <h2>Le vote du thème</h2>
+      <p class="doux" id="vote-resume"></p>
+      <div id="votes"></div>
+    </section>
+
+    <section class="carte">
+      <h2>Qui apporte quoi</h2>
+      <p class="doux" id="resume"></p>
+      <div class="tableau" id="zone" hidden>
+        <table>
+          <thead><tr><th scope="col">Invité</th><th scope="col">À manger</th><th scope="col">À boire</th></tr></thead>
+          <tbody id="liste"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="config.js" onerror="window.REVEILLON={}"></script>
+<script>
+// =====================================================================
+//  Mode démo : imite les fonctions Supabase de schema.sql dans le
+//  navigateur (localStorage). Utilisé seulement si config.js est vide.
+//  Clé admin en démo : « demo ».
+// =====================================================================
+window.Mock = (() => {
+  const K = "reveillon-demo";
+  const neuf = () => ({ settings: { vote_deadline: null, admin_key: "demo" }, themes: [], guests: [] });
+  const charger = () => { try { return JSON.parse(localStorage.getItem(K)) || neuf(); } catch (e) { return neuf(); } };
+  const garder = db => { try { localStorage.setItem(K, JSON.stringify(db)); } catch (e) {} };
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  const jeton = () => uid().replace(/-/g, "");
+  const nn = s => { s = (s || "").trim(); return s || null; };
+  const echec = m => { throw new Error(m); };
+  const maintenant = () => new Date().toISOString();
+
+  const admin = (db, k) => { if (k !== db.settings.admin_key) echec("acces_refuse"); };
+  // Réponse à l'invitation : si « non », on efface ce qui était prévu
+  const reponse = a => {
+    if (a.p_attending !== "oui" && a.p_attending !== "non") echec("reponse_manquante");
+    const vient = a.p_attending === "oui", food = vient ? nn(a.p_food) : null;
+    return { attending: a.p_attending, food, food_type: food ? (a.p_food_type || null) : null, drink: vient ? nn(a.p_drink) : null };
+  };
+  const invite = (db, t) => db.guests.find(g => g.token === t) || echec("lien_invalide");
+  const themesJson = db => db.themes.slice()
+    .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
+    .map(t => ({ ...t, votes: db.guests.filter(g => g.theme_id === t.id).length }));
+  const participantsJson = db => db.guests.slice().sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+    .map(g => ({ name: g.name, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at }));
+
+  const fns = {
+    guest_get(db, a) {
+      const g = invite(db, a.p_token);
+      return { guest: { name: g.name, theme_id: g.theme_id, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at },
+               deadline: db.settings.vote_deadline, themes: themesJson(db) };
+    },
+    guest_vote(db, a) {
+      if (invite(db, a.p_token).attending !== "oui") echec("pas_inscrit");
+      const d = db.settings.vote_deadline;
+      if (d && Date.now() > new Date(d).getTime()) echec("vote_clos");
+      if (!db.themes.some(t => t.id === a.p_theme)) echec("theme_inconnu");
+      const g = invite(db, a.p_token); g.theme_id = a.p_theme; g.voted_at = maintenant();
+    },
+    guest_save_contribution(db, a) {
+      const g = invite(db, a.p_token);
+      if (g.attending !== "oui") echec("pas_inscrit");
+      const food = nn(a.p_food);
+      Object.assign(g, { food, food_type: food ? (a.p_food_type || null) : null, drink: nn(a.p_drink), contribution_at: maintenant(), contribution_by: "invite" });
+    },
+    guest_set_attending(db, a) {
+      if (a.p_attending !== "oui" && a.p_attending !== "non") echec("reponse_manquante");
+      const g = invite(db, a.p_token);
+      g.attending = a.p_attending;
+      if (a.p_attending === "non") Object.assign(g, { theme_id: null, voted_at: null, food: null, food_type: null, drink: null, contribution_at: null, contribution_by: null });
+    },
+    participants(db, a) {
+      if (!(db.guests.some(g => g.token === a.p_token) || a.p_key === db.settings.admin_key)) echec("lien_invalide");
+      return participantsJson(db);
+    },
+    admin_state(db, a) {
+      admin(db, a.p_key);
+      return { deadline: db.settings.vote_deadline, themes: themesJson(db), guests: db.guests };
+    },
+    admin_set_deadline(db, a) { admin(db, a.p_key); db.settings.vote_deadline = a.p_deadline; },
+    admin_save_theme(db, a) {
+      admin(db, a.p_key);
+      if (!a.p_id) {
+        const t = { id: uid(), name: a.p_name.trim(), description: nn(a.p_description), photo: a.p_photo || null, position: a.p_position || 0, created_at: maintenant() };
+        db.themes.push(t); return t.id;
+      }
+      const t = db.themes.find(x => x.id === a.p_id) || echec("theme_inconnu");
+      t.name = a.p_name.trim(); t.description = nn(a.p_description);
+      if (a.p_photo !== null && a.p_photo !== undefined) t.photo = a.p_photo || null;
+      if (a.p_position !== null && a.p_position !== undefined) t.position = a.p_position;
+      return t.id;
+    },
+    admin_delete_theme(db, a) {
+      admin(db, a.p_key);
+      db.themes = db.themes.filter(t => t.id !== a.p_id);
+      db.guests.forEach(g => { if (g.theme_id === a.p_id) g.theme_id = null; });
+    },
+    admin_add_guests(db, a) {
+      admin(db, a.p_key);
+      const noms = (a.p_names || []).map(n => n.trim()).filter(n => n && n.length <= 80);
+      noms.forEach(name => db.guests.push({ id: uid(), token: jeton(), name, theme_id: null, voted_at: null, food: null, food_type: null,
+        drink: null, attending: null, contribution_at: null, contribution_by: null, created_at: maintenant() }));
+      return noms.length;
+    },
+    admin_rename_guest(db, a) { admin(db, a.p_key); const g = db.guests.find(x => x.id === a.p_id); if (g) g.name = a.p_name.trim(); },
+    admin_delete_guest(db, a) { admin(db, a.p_key); db.guests = db.guests.filter(g => g.id !== a.p_id); },
+    admin_set_contribution(db, a) {
+      admin(db, a.p_key);
+      const g = db.guests.find(x => x.id === a.p_id);
+      if (g) {
+        Object.assign(g, reponse(a), { contribution_at: maintenant(), contribution_by: "admin" });
+        if (a.p_attending === "non") { g.theme_id = null; g.voted_at = null; }
+      }
+    },
+  };
+
+  return {
+    async call(fn, args) {
+      if (!fns[fn]) throw new Error("fonction_inconnue");
+      const db = charger();
+      const r = fns[fn](db, args || {});
+      garder(db);
+      return r === undefined ? null : JSON.parse(JSON.stringify(r));
+    },
+    reset() { try { localStorage.removeItem(K); } catch (e) {} },
+  };
+})();
+</script>
+<script>
+// =====================================================================
+//  Code commun à toutes les pages.
+// =====================================================================
+window.App = (() => {
+  const CFG = window.REVEILLON || {};
+  const DEMO = !(CFG.supabaseUrl && CFG.supabaseKey);
+
+  // Appel d'une fonction Supabase (ou du mode démo)
+  async function rpc(fn, args = {}) {
+    if (DEMO) return window.Mock.call(fn, args);
+    const headers = { "Content-Type": "application/json", apikey: CFG.supabaseKey };
+    if (CFG.supabaseKey.startsWith("eyJ")) headers.Authorization = "Bearer " + CFG.supabaseKey;
+    let r;
+    try {
+      r = await fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers, body: JSON.stringify(args) });
+    } catch (e) { throw new Error("reseau"); }
+    const texte = await r.text();
+    let corps = null; try { corps = texte ? JSON.parse(texte) : null; } catch (e) {}
+    if (!r.ok) throw new Error((corps && corps.message) || "HTTP " + r.status);
+    return corps;
+  }
+
+  const MESSAGES = {
+    lien_invalide: "Ce lien d’invitation n’est pas valide. Vérifiez le lien reçu, ou demandez-en un nouveau à l’organisatrice.",
+    vote_clos: "Le vote est clos : la date limite est passée.",
+    theme_inconnu: "Ce thème n’existe plus. Rechargez la page.",
+    acces_refuse: "Clé admin incorrecte.",
+    reponse_manquante: "Indiquez si vous venez ou non.",
+    pas_inscrit: "Cette étape est réservée aux invités qui viennent. Indiquez d’abord « Je viens » sur la page d’accueil.",
+    reseau: "Connexion impossible. Vérifiez votre réseau et réessayez.",
+  };
+  const messageErreur = e => MESSAGES[e && e.message] || "Une erreur est survenue (" + (e && e.message) + "). Réessayez.";
+
+  // Jeton de l'invité, lu dans l'adresse : etape1.html?i=XXXX
+  const jeton = new URLSearchParams(location.search).get("i") || "";
+
+  // Petit constructeur d'éléments (textContent uniquement : pas d'injection HTML)
+  function el(tag, props = {}, ...enfants) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (k in n && typeof v !== "string") n[k] = v;
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    enfants.flat().forEach(c => { if (c !== null && c !== undefined && c !== false) n.append(c); });
+    return n;
+  }
+
+  function message(cible, texte, type = "info") {
+    cible.textContent = "";
+    if (!texte) { cible.hidden = true; return; }
+    cible.hidden = false; cible.className = "msg " + type; cible.textContent = texte;
+  }
+
+  // Seules les images compressées (data:image) ou https sont affichées
+  const photoSure = src => (typeof src === "string" && /^(data:image\/(jpeg|png|webp|gif);base64,|https:\/\/)/.test(src)) ? src : null;
+
+  function dateLisible(iso) {
+    if (!iso) return "";
+    return new Date(iso).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  }
+  const voteOuvert = deadline => !deadline || Date.now() <= new Date(deadline).getTime();
+
+  // Barre des 3 étapes invité
+  function etapes(courante) {
+    const q = jeton ? "?i=" + encodeURIComponent(jeton) : "";
+    const items = [["etape0.html", "0", "Accueil"], ["etape1.html", "1", "Vote du thème"], ["etape2.html", "2", "Ce que j’apporte"]];
+    return el("nav", { class: "etapes", "aria-label": "Étapes" },
+      items.map(([href, n, txt]) => el("a", { href: href + q, "aria-current": Number(n) === courante ? "page" : null },
+        el("b", { text: n === "0" ? "Récap" : txt }))));
+  }
+
+  // Grise les étapes 1 et 2 tant que l'invité n'a pas répondu « Je viens »
+  function verrouillerEtapes(verrou) {
+    document.querySelectorAll("nav.etapes a").forEach(a => {
+      const href = a.getAttribute("href") || a.dataset.href || "";
+      if (href.startsWith("etape0")) return;
+      if (!a.dataset.href) a.dataset.href = href;
+      a.classList.toggle("verrou", verrou);
+      if (verrou) { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "Indiquez d’abord que vous venez"; }
+      else { a.setAttribute("href", a.dataset.href); a.removeAttribute("aria-disabled"); a.removeAttribute("title"); }
+    });
+  }
+
+  function bandeauDemo() {
+    if (!DEMO) return;
+    document.body.prepend(el("div", { class: "demo", text: "Mode démo : Supabase n’est pas branché, les données restent dans ce navigateur (clé admin : demo)." }));
+  }
+  document.addEventListener("DOMContentLoaded", bandeauDemo);
+
+  const typePlat = t => t === "sale" ? "salé" : t === "sucre" ? "sucré" : "";
+
+  return { DEMO, rpc, messageErreur, jeton, el, message, photoSure, dateLisible, voteOuvert, etapes, verrouillerEtapes, typePlat };
+})();
+</script>
+<script>
+(() => {
+  const { rpc, el, message, messageErreur, jeton, etapes, verrouillerEtapes, typePlat, dateLisible, voteOuvert } = App;
+  const $ = id => document.getElementById(id);
+  $("etapes").append(etapes(0));
+  const q = "?i=" + encodeURIComponent(jeton);
+  // Retour depuis l'étape 1 après un vote : on confirme, puis on nettoie l'adresse
+  if (new URLSearchParams(location.search).get("vote") === "ok") {
+    message($("msg"), "Merci ! Votre vote pour le thème est enregistré.", "ok");
+    try { history.replaceState(null, "", "etape0.html" + q); } catch (e) {}
+  }
+  const MINUIT = new Date(2027, 0, 1, 0, 0, 0).getTime();
+  let etat = null, liste = [], afficheOuvert = null, rechargeVote = false, envoi = false;
+
+  // Je viens / Je ne viens pas
+  async function repondre(v) {
+    const g = etat.guest;
+    if (v === g.attending) return;
+    if (v === "non" && (g.theme_id || g.answered)
+        && !confirm("Si vous ne venez pas, votre vote et ce que vous aviez prévu d’apporter seront effacés. Continuer ?")) return;
+    envoi = true; rendre();
+    try {
+      await rpc("guest_set_attending", { p_token: jeton, p_attending: v });
+      message($("msg"), v === "oui" ? "Super, on vous attend ! Le vote et l’étape 2 sont maintenant ouverts." : "C’est noté. Vous allez nous manquer !", "ok");
+      await charger();
+    } catch (e) {
+      message($("msg"), messageErreur(e), "erreur");
+    }
+    envoi = false; if (etat) rendre();
+  }
+
+  async function charger() {
+    try {
+      const [g, p] = await Promise.all([rpc("guest_get", { p_token: jeton }), rpc("participants", { p_token: jeton })]);
+      etat = g; liste = p; rendre();
+      if ($("msg").classList.contains("erreur")) message($("msg"), "");   // garde les messages de confirmation
+    } catch (e) {
+      $("bonjour").textContent = "";
+      message($("msg"), messageErreur(e), "erreur");
+    }
+  }
+
+  function rendre() {
+    const { guest, themes, deadline } = etat;
+    const ouvert = voteOuvert(deadline);
+    afficheOuvert = ouvert;
+    $("contenu").hidden = false;
+    $("bonjour").textContent = "Bonjour " + guest.name + " ! Bienvenue au réveillon du 31 décembre.";
+
+    // --- Réponse à l'invitation, puis action prioritaire
+    const vient = guest.attending;
+    verrouillerEtapes(vient !== "oui");
+    const act = $("action"); act.textContent = "";
+    act.classList.toggle("prioritaire", !vient || (vient === "oui" && !ouvert));
+    const choix = el("div", { class: "ligne reponse", role: "group", "aria-label": "Votre réponse à l’invitation" },
+      el("button", { type: "button", class: vient === "oui" ? "" : "secondaire", "aria-pressed": vient === "oui" ? "true" : "false",
+        disabled: envoi, text: vient === "oui" ? "✓ Je viens" : "Je viens", onclick: () => repondre("oui") }),
+      el("button", { type: "button", class: "danger", "aria-pressed": vient === "non" ? "true" : "false",
+        disabled: envoi, text: vient === "non" ? "✓ Je ne viens pas" : "Je ne viens pas", onclick: () => repondre("non") }));
+
+    if (!vient) {
+      act.append(
+        el("h2", { text: "Serez-vous des nôtres le 31 décembre ?" }),
+        el("p", { text: "Répondez d’abord : le vote du thème et l’étape « Ce que j’apporte » s’ouvrent dès que vous indiquez que vous venez." }),
+        choix);
+    } else if (vient === "non") {
+      act.append(
+        el("h2", { text: "Vous ne venez pas cette fois" }),
+        el("p", { text: "Dommage ! Si vos plans changent, cliquez sur « Je viens »." }),
+        choix);
+    } else {
+      const lienApport = guest.answered ? "Modifier ce que j’apporte" : "Dire ce que j’apporte";
+      act.append(el("p", { class: "doux", style: "margin-bottom:6px", text: "Votre réponse" }), choix, el("hr", { style: "border:0; border-top:1px solid var(--ligne); margin:16px 0" }));
+      if (ouvert) {
+        act.append(
+          el("h2", { text: guest.theme_id ? "Votre vote est enregistré" : "Prochaine étape : votez pour le thème" }),
+          el("p", { text: guest.theme_id ? "Vous pouvez changer d’avis jusqu’à la fin du vote." : "Le thème gagnant deviendra le dress code de la soirée." }),
+          el("div", { class: "ligne" },
+            el("a", { class: "bouton", href: "etape1.html" + q, text: guest.theme_id ? "Modifier mon vote" : "Voter pour le thème" }),
+            el("a", { class: "bouton secondaire", href: "etape2.html" + q, text: lienApport })));
+      } else {
+        act.append(
+          el("h2", { text: guest.answered ? "Merci, c’est noté !" : "Le thème est choisi : à vous de jouer" }),
+          el("p", { text: guest.answered ? "Vous pouvez encore modifier ce que vous apportez." : "Dites-nous ce que vous apportez à manger et à boire." }),
+          el("a", { class: "bouton grand", href: "etape2.html" + q, text: lienApport + " →" }));
+      }
+    }
+
+    // --- Réponses à l'invitation
+    const oui = liste.filter(p => p.attending === "oui").length;
+    const non = liste.filter(p => p.attending === "non").length;
+    const attente = liste.length - oui - non;
+    $("nb-acceptes").textContent = oui;
+    $("nb-invites").textContent = liste.length;
+    $("detail-invites").textContent = non + " ne pourr" + (non > 1 ? "ont" : "a") + " pas venir · "
+      + attente + " n’" + (attente > 1 ? "ont" : "a") + " pas encore répondu";
+
+    // --- Récap des votes
+    const total = themes.reduce((s, t) => s + t.votes, 0);
+    const max = Math.max(0, ...themes.map(t => t.votes));
+    $("vote-resume").textContent = !themes.length ? "Les thèmes ne sont pas encore définis."
+      : total + " vote" + (total > 1 ? "s" : "") + " sur " + liste.length + " invité" + (liste.length > 1 ? "s" : "") + " · "
+        + (ouvert ? (deadline ? "vote ouvert jusqu’au " + dateLisible(deadline) : "pas encore de date limite") : "vote clos");
+    const vbox = $("votes"); vbox.textContent = "";
+    themes.slice().sort((a, b) => b.votes - a.votes).forEach(t => {
+      const pct = total ? Math.round(t.votes * 100 / total) : 0;
+      const gagnant = t.votes === max && max > 0;
+      vbox.append(el("div", { class: "vote-ligne" },
+        el("div", { class: "ligne" },
+          el("b", { text: t.name }),
+          el("span", { class: "doux" }, t.votes + " vote" + (t.votes > 1 ? "s" : "") + (pct ? " · " + pct + " %" : ""),
+            gagnant ? el("span", { class: "badge ok", style: "margin-left:6px", text: ouvert ? "En tête" : "Thème retenu" }) : null)),
+        el("div", { class: "barre" }, el("i", { style: "width:" + pct + "%" }))));
+    });
+
+    // --- Qui apporte quoi : seulement les invités qui ont répondu « Je viens »
+    const presents = liste.filter(p => p.attending === "oui");
+    const sale = presents.filter(p => p.food_type === "sale").length;
+    const sucre = presents.filter(p => p.food_type === "sucre").length;
+    const boissons = presents.filter(p => p.drink).length;
+    $("resume").textContent = !presents.length ? "Personne n’a encore confirmé sa venue."
+      : sale + " salé · " + sucre + " sucré · " + boissons + " boisson" + (boissons > 1 ? "s" : "");
+    const tb = $("liste"); tb.textContent = "";
+    presents.forEach(p => {
+      const manger = p.food ? p.food + (p.food_type ? " (" + typePlat(p.food_type) + ")" : "") : null;
+      const rien = !p.food && !p.drink;
+      tb.append(el("tr", {}, el("th", { scope: "row", text: p.name }),
+        rien ? el("td", { class: "vide", colspan: "2", text: "Pas encore indiqué" })
+             : [el("td", { text: manger || "—" }), el("td", { text: p.drink || "—" })]));
+    });
+    $("zone").hidden = !presents.length;
+    tic();
+  }
+
+  // --- Comptes à rebours
+  const deux = n => String(n).padStart(2, "0");
+  function afficher(prefixe, reste) {
+    $(prefixe + "-j").textContent = Math.floor(reste / 864e5);
+    $(prefixe + "-h").textContent = deux(Math.floor(reste / 36e5) % 24);
+    $(prefixe + "-m").textContent = deux(Math.floor(reste / 6e4) % 60);
+    $(prefixe + "-s").textContent = deux(Math.floor(reste / 1e3) % 60);
+  }
+  function tic() {
+    const resteAn = MINUIT - Date.now();
+    $("c-an-cases").hidden = resteAn <= 0;
+    $("c-an-fete").hidden = resteAn > 0;
+    if (resteAn > 0) afficher("an", resteAn);
+
+    if (!etat) return;
+    const fin = etat.deadline ? new Date(etat.deadline).getTime() : null;
+    const resteVote = fin ? fin - Date.now() : -1;
+    const boxVote = $("c-vote");
+    boxVote.hidden = !(fin && resteVote > 0);
+    if (fin && resteVote > 0) { afficher("vo", resteVote); boxVote.classList.toggle("urgent", resteVote < 3600e3); }
+    // Fin du vote atteinte pendant que la page est ouverte : l'étape 2 passe en priorité
+    if (fin && resteVote <= 0 && afficheOuvert && !rechargeVote) { rechargeVote = true; charger(); }
+  }
+  tic();
+  setInterval(tic, 1000);
+
+  charger();
+  setInterval(() => { if (!document.hidden) charger(); }, 30000);
+})();
+</script>
+</body>
+</html>

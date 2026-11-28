@@ -39,6 +39,11 @@ create table if not exists public.guests (
   created_at      timestamptz not null default now()
 );
 
+-- Réponse à l'invitation : 'oui' (je viens), 'non' (je ne viens pas), null (pas encore répondu).
+-- Ajout compatible avec une base déjà créée : ce fichier peut être relancé sans perte de données.
+alter table public.guests add column if not exists attending text check (attending in ('oui','non'));
+update public.guests set attending = 'oui' where attending is null and contribution_at is not null;
+
 alter table public.settings enable row level security;
 alter table public.themes   enable row level security;
 alter table public.guests   enable row level security;
@@ -72,7 +77,7 @@ create or replace function public._participants_json()
 returns json language sql stable security definer set search_path = public as $$
   select coalesce(json_agg(json_build_object(
            'name', name, 'food', food, 'food_type', food_type, 'drink', drink,
-           'answered', contribution_at is not null)
+           'attending', attending, 'answered', contribution_at is not null)
          order by lower(name)), '[]'::json)
   from guests;
 $$;
@@ -89,30 +94,65 @@ begin
   return json_build_object(
     'guest', json_build_object('name', g.name, 'theme_id', g.theme_id,
                                'food', g.food, 'food_type', g.food_type, 'drink', g.drink,
-                               'answered', g.contribution_at is not null),
+                               'attending', g.attending, 'answered', g.contribution_at is not null),
     'deadline', (select vote_deadline from settings where id = 1),
     'themes', public._themes_json());
+end $$;
+
+-- Les étapes 1 (vote) et 2 (apport) sont réservées aux invités qui ont répondu « Je viens »
+create or replace function public._require_attending(p_token text)
+returns void language plpgsql stable security definer set search_path = public as $$
+declare a text;
+begin
+  select attending into a from guests where token = p_token;
+  if not found then raise exception 'lien_invalide'; end if;
+  if a is distinct from 'oui' then raise exception 'pas_inscrit'; end if;
+end $$;
+
+-- Accueil : je viens / je ne viens pas.
+-- « Non » efface le vote et l'apport (ils sont réservés à ceux qui viennent).
+create or replace function public.guest_set_attending(p_token text, p_attending text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_attending is null or p_attending not in ('oui','non') then raise exception 'reponse_manquante'; end if;
+  update guests set
+    attending = p_attending,
+    theme_id  = case when p_attending = 'oui' then theme_id end,
+    voted_at  = case when p_attending = 'oui' then voted_at end,
+    food      = case when p_attending = 'oui' then food end,
+    food_type = case when p_attending = 'oui' then food_type end,
+    drink     = case when p_attending = 'oui' then drink end,
+    contribution_at = case when p_attending = 'oui' then contribution_at end,
+    contribution_by = case when p_attending = 'oui' then contribution_by end
+  where token = p_token;
+  if not found then raise exception 'lien_invalide'; end if;
 end $$;
 
 create or replace function public.guest_vote(p_token text, p_theme uuid)
 returns void language plpgsql security definer set search_path = public as $$
 declare d timestamptz;
 begin
+  perform public._require_attending(p_token);
   select vote_deadline into d from settings where id = 1;
   if d is not null and now() > d then raise exception 'vote_clos'; end if;
   if not exists (select 1 from themes where id = p_theme) then raise exception 'theme_inconnu'; end if;
   update guests set theme_id = p_theme, voted_at = now() where token = p_token;
-  if not found then raise exception 'lien_invalide'; end if;
 end $$;
 
+-- Version précédente (avec la réponse oui/non dans l'étape 2)
+drop function if exists public.guest_save_contribution(text, text, text, text, text);
+
+-- Étape 2 : ce que j'apporte (seulement si « Je viens »)
 create or replace function public.guest_save_contribution(p_token text, p_food text, p_food_type text, p_drink text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
+  perform public._require_attending(p_token);
   update guests set
-    food = nullif(btrim(p_food), ''), food_type = p_food_type, drink = nullif(btrim(p_drink), ''),
+    food      = nullif(btrim(p_food), ''),
+    food_type = case when nullif(btrim(p_food), '') is not null then p_food_type end,
+    drink     = nullif(btrim(p_drink), ''),
     contribution_at = now(), contribution_by = 'invite'
   where token = p_token;
-  if not found then raise exception 'lien_invalide'; end if;
 end $$;
 
 -- Étape 3 : même liste pour tous (jeton invité valide, ou clé admin)
@@ -138,6 +178,7 @@ begin
     'guests', (select coalesce(json_agg(json_build_object(
                  'id', g.id, 'token', g.token, 'name', g.name,
                  'theme_id', g.theme_id, 'voted_at', g.voted_at,
+                 'attending', g.attending,
                  'food', g.food, 'food_type', g.food_type, 'drink', g.drink,
                  'contribution_at', g.contribution_at, 'contribution_by', g.contribution_by)
                order by g.created_at), '[]'::json) from guests g));
@@ -203,12 +244,20 @@ begin
   delete from guests where id = p_id;
 end $$;
 
-create or replace function public.admin_set_contribution(p_key text, p_id uuid, p_food text, p_food_type text, p_drink text)
+drop function if exists public.admin_set_contribution(text, uuid, text, text, text);
+
+create or replace function public.admin_set_contribution(p_key text, p_id uuid, p_attending text, p_food text, p_food_type text, p_drink text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   perform public._require_admin(p_key);
+  if p_attending is null or p_attending not in ('oui','non') then raise exception 'reponse_manquante'; end if;
   update guests set
-    food = nullif(btrim(p_food), ''), food_type = p_food_type, drink = nullif(btrim(p_drink), ''),
+    attending = p_attending,
+    theme_id  = case when p_attending = 'oui' then theme_id end,
+    voted_at  = case when p_attending = 'oui' then voted_at end,
+    food      = case when p_attending = 'oui' then nullif(btrim(p_food), '') end,
+    food_type = case when p_attending = 'oui' and nullif(btrim(p_food), '') is not null then p_food_type end,
+    drink     = case when p_attending = 'oui' then nullif(btrim(p_drink), '') end,
     contribution_at = now(), contribution_by = 'admin'
   where id = p_id;
 end $$;
@@ -216,29 +265,29 @@ end $$;
 -- ---------------------------------------------------------------------
 --  Droits : seules les fonctions publiques sont appelables par la page
 -- ---------------------------------------------------------------------
-revoke all on function public._is_admin(text), public._require_admin(text),
+revoke all on function public._is_admin(text), public._require_admin(text), public._require_attending(text),
   public._themes_json(), public._participants_json() from public, anon, authenticated;
 
 revoke all on function
   public.guest_get(text), public.guest_vote(text, uuid),
-  public.guest_save_contribution(text, text, text, text),
+  public.guest_save_contribution(text, text, text, text), public.guest_set_attending(text, text),
   public.participants(text, text),
   public.admin_state(text), public.admin_set_deadline(text, timestamptz),
   public.admin_save_theme(text, uuid, text, text, text, int), public.admin_delete_theme(text, uuid),
   public.admin_add_guests(text, text[]), public.admin_rename_guest(text, uuid, text),
   public.admin_delete_guest(text, uuid),
-  public.admin_set_contribution(text, uuid, text, text, text)
+  public.admin_set_contribution(text, uuid, text, text, text, text)
 from public;
 
 grant execute on function
   public.guest_get(text), public.guest_vote(text, uuid),
-  public.guest_save_contribution(text, text, text, text),
+  public.guest_save_contribution(text, text, text, text), public.guest_set_attending(text, text),
   public.participants(text, text),
   public.admin_state(text), public.admin_set_deadline(text, timestamptz),
   public.admin_save_theme(text, uuid, text, text, text, int), public.admin_delete_theme(text, uuid),
   public.admin_add_guests(text, text[]), public.admin_rename_guest(text, uuid, text),
   public.admin_delete_guest(text, uuid),
-  public.admin_set_contribution(text, uuid, text, text, text)
+  public.admin_set_contribution(text, uuid, text, text, text, text)
 to anon, authenticated;
 
 -- ---------------------------------------------------------------------

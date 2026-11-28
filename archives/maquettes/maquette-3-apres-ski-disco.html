@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Après-Ski Disco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --nuit:#0E0B2B; --nuit-2:#1A1450; --rose:#FF3E9A; --glacier:#3EE6E0; --soleil:#FFE14D; --neige:#F7F7FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--nuit); color:var(--neige); font-family:"Space Grotesk",system-ui,sans-serif; overflow-x:hidden; -webkit-font-smoothing:antialiased}
+  .hero{
+    position:relative; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:170px 16px 80px; text-align:center; overflow:hidden;
+    background:
+      radial-gradient(circle at 20% 80%, rgba(255,62,154,.22), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(62,230,224,.18), transparent 40%),
+      linear-gradient(180deg,var(--nuit),var(--nuit-2));
+  }
+  /* neige qui tombe */
+  .flake{position:absolute; top:-10px; border-radius:50%; background:var(--neige); opacity:.8; animation:fall linear infinite; pointer-events:none}
+  @keyframes fall{to{transform:translate(var(--dx),110vh)}}
+
+  /* boule à facettes */
+  .ball-wrap{position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:3; display:flex; flex-direction:column; align-items:center}
+  .string{width:2px; height:40px; background:linear-gradient(var(--neige),#8a8ab0)}
+  .ball{
+    width:92px; height:92px; border-radius:50%; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    background:
+      radial-gradient(circle at 32% 30%, rgba(255,255,255,.95) 0 6%, transparent 18%),
+      repeating-linear-gradient(0deg, rgba(14,11,43,.55) 0 1px, transparent 1px 9px),
+      repeating-linear-gradient(90deg, rgba(14,11,43,.55) 0 1px, transparent 1px 9px),
+      conic-gradient(from 0deg, #c9c9e8, #fff, #9aa0d0, var(--glacier), #fff, #b6b6dc, var(--rose), #fff, #c9c9e8);
+    box-shadow:0 0 30px rgba(255,255,255,.35), 0 0 80px rgba(62,230,224,.25);
+    animation:spin 6s linear infinite;
+  }
+  @keyframes spin{to{filter:hue-rotate(360deg)}}
+
+  .content{position:relative; z-index:2; max-width:600px}
+  .kicker{font-weight:700; letter-spacing:.3em; text-transform:uppercase; font-size:12px; color:var(--glacier)}
+  h1{
+    font-family:"Monoton",cursive; font-weight:400; font-size:clamp(44px,13.5vw,100px); line-height:1.02; margin:14px 0 8px;
+    color:var(--rose); text-shadow:0 0 8px rgba(255,62,154,.8), 0 0 30px rgba(255,62,154,.5);
+  }
+  h1 span{display:block; color:var(--glacier); text-shadow:0 0 8px rgba(62,230,224,.8), 0 0 30px rgba(62,230,224,.45)}
+  .date{font-size:16px; font-weight:500; margin-bottom:34px}
+  .date b{color:var(--soleil)}
+
+  /* écran façon remontées mécaniques */
+  .screen{
+    display:inline-flex; gap:6px; padding:14px; border-radius:14px; background:#05041A;
+    border:2px solid rgba(255,62,154,.6); box-shadow:0 0 0 4px rgba(255,62,154,.12), 0 0 30px rgba(255,62,154,.25);
+  }
+  .cell{min-width:62px; display:flex; flex-direction:column; align-items:center}
+  .led{font-weight:700; font-size:clamp(30px,9vw,46px); line-height:1; font-variant-numeric:tabular-nums; color:var(--soleil);
+    text-shadow:0 0 6px rgba(255,225,77,.9), 0 0 18px rgba(255,225,77,.4); letter-spacing:.04em}
+  .cap{margin-top:6px; font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--glacier)}
+  .sep{font-weight:700; font-size:clamp(30px,9vw,46px); line-height:1; color:var(--rose); animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:.2}}
+  .status{margin-top:20px; font-size:14px; font-weight:500}
+  .dot{display:inline-block; width:9px; height:9px; border-radius:50%; background:#3BE37A; box-shadow:0 0 8px #3BE37A; margin-right:6px; vertical-align:1px}
+
+  /* mode disco (easter egg) */
+  .spots{position:fixed; inset:0; pointer-events:none; z-index:1; opacity:0; transition:opacity .6s}
+  body.disco .spots{opacity:1}
+  .spot{position:absolute; width:14px; height:14px; border-radius:50%; filter:blur(1px); animation:orbit 4s linear infinite}
+  @keyframes orbit{from{transform:rotate(0) translateX(var(--r)) } to{transform:rotate(360deg) translateX(var(--r))}}
+  body.disco .hero{animation:bg 1.2s steps(1) infinite}
+  @keyframes bg{50%{filter:saturate(1.6) brightness(1.15)}}
+
+  .toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,30px); opacity:0; transition:.35s; background:var(--soleil); color:var(--nuit);
+    padding:12px 18px; border-radius:10px; font-weight:700; font-size:15px; max-width:calc(100% - 32px); z-index:10}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){ .flake,.sep,.ball,.spot{animation:none} body.disco .hero{animation:none} }
+</style>
+</head>
+<body>
+<div class="spots" id="spots" aria-hidden="true"></div>
+<section class="hero" id="hero">
+  <div class="ball-wrap">
+    <div class="string"></div>
+    <button class="ball" id="ball" aria-label="Boule à facettes. Elle cache quelque chose…"></button>
+  </div>
+  <div class="content">
+    <p class="kicker">Station ouverte toute la nuit</p>
+    <h1>Après-Ski <span>Disco</span></h1>
+    <p class="date">Réveillon du <b>31.12.2026</b> · piste noire jusqu’à l’aube</p>
+    <div class="screen" role="timer" aria-label="Compte à rebours jusqu’à minuit">
+      <div class="cell"><span class="led" id="d">00</span><span class="cap">jours</span></div><span class="sep">:</span>
+      <div class="cell"><span class="led" id="h">00</span><span class="cap">heures</span></div><span class="sep">:</span>
+      <div class="cell"><span class="led" id="m">00</span><span class="cap">min</span></div><span class="sep">:</span>
+      <div class="cell"><span class="led" id="s">00</span><span class="cap">sec</span></div>
+    </div>
+    <p class="status" id="status"><span class="dot"></span>Télésiège « 2027 » : ouvert · attente avant minuit</p>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+  const target=new Date(2027,0,1,0,0,0).getTime();
+  const pad=n=>String(n).padStart(2,"0");
+  function tick(){
+    const diff=Math.max(0,target-Date.now());
+    d.textContent=pad(Math.floor(diff/864e5)); h.textContent=pad(Math.floor(diff/36e5)%24);
+    m.textContent=pad(Math.floor(diff/6e4)%60); s.textContent=pad(Math.floor(diff/1e3)%60);
+    if(diff===0){ status.innerHTML='<span class="dot"></span>BONNE ANNÉE ! Tout le monde sur la piste.'; document.body.classList.add("disco"); }
+  }
+  tick(); setInterval(tick,1000);
+
+  // neige
+  const hero=document.getElementById("hero");
+  for(let i=0;i<40;i++){
+    const f=document.createElement("span"); f.className="flake"; const sz=2+Math.random()*4;
+    Object.assign(f.style,{left:Math.random()*100+"%", width:sz+"px", height:sz+"px",
+      animationDuration:(6+Math.random()*8)+"s", animationDelay:(-Math.random()*12)+"s"});
+    f.style.setProperty("--dx",(Math.random()*60-30)+"px"); hero.appendChild(f);
+  }
+  // reflets de la boule
+  const spots=document.getElementById("spots"), cols=["#FF3E9A","#3EE6E0","#FFE14D","#F7F7FF"];
+  for(let i=0;i<24;i++){
+    const sp=document.createElement("span"); sp.className="spot";
+    Object.assign(sp.style,{left:"50%", top:"90px", background:cols[i%4], animationDuration:(3+Math.random()*5)+"s", animationDelay:(-Math.random()*5)+"s"});
+    sp.style.setProperty("--r",(60+Math.random()*320)+"px"); spots.appendChild(sp);
+  }
+  // Easter egg : 3 tapes sur la boule = mode disco
+  let taps=0, tt, reset; const toast=document.getElementById("toast");
+  function say(t){toast.textContent=t; toast.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>toast.classList.remove("show"),3000)}
+  document.getElementById("ball").addEventListener("click",()=>{
+    taps++; clearTimeout(reset); reset=setTimeout(()=>taps=0,1500);
+    if(document.body.classList.contains("disco")){ document.body.classList.remove("disco"); say("Retour au calme. Les moon boots se reposent."); taps=0; return; }
+    if(taps<3) say(taps===1?"Encore…":"Encore une fois !");
+    else { document.body.classList.add("disco"); say("🪩 MODE DISCO ACTIVÉ — le DJ du chalet est dans la place"); taps=0; }
+  });
+</script>
+</body>
+</html>

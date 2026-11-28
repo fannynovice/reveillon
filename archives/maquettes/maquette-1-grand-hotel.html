@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grand Hôtel des Neiges</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --nuit:#1B2A4A; --nuit-2:#24375E; --creme:#F3EAD7; --rouge:#C8372D; --or:#C9A24B; --or-pale:#E6CF8E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--nuit); color:var(--creme);
+    font-family:"Josefin Sans",system-ui,sans-serif; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hero{
+    position:relative; min-height:100svh; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; padding:110px 16px 30vh; text-align:center; overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(230,207,142,.18) 0 120px, transparent 260px),
+      linear-gradient(180deg, var(--nuit) 0%, var(--nuit-2) 70%, var(--nuit) 100%);
+  }
+  /* Montagnes façon affiche 1930 */
+  .peaks{position:absolute; inset:auto 0 0 0; width:100%; height:24%; z-index:0}
+  /* Le câble et la cabine */
+  .cable{position:absolute; top:70px; left:-10%; width:120%; height:2px; background:var(--or); transform:rotate(-7deg); z-index:2; opacity:.8}
+  .cabin{
+    position:absolute; top:-6px; left:0; width:44px; cursor:pointer; border:0; background:none;
+    animation:ride 18s linear -3s infinite; -webkit-tap-highlight-color:transparent;
+  }
+  .cabin svg{display:block; width:44px; height:52px}
+  .cabin:hover, .cabin:focus-visible{animation-play-state:paused; outline:none}
+  @keyframes ride{from{transform:translateX(-60px)} to{transform:translateX(calc(100vw * 1.2 + 60px))}}
+
+  .content{position:relative; z-index:3; max-width:560px}
+  .kicker{
+    font-weight:600; letter-spacing:.3em; text-transform:uppercase; font-size:12px; white-space:nowrap; color:var(--or-pale);
+    display:flex; align-items:center; gap:12px; justify-content:center;
+  }
+  .kicker::before,.kicker::after{content:""; height:1px; width:24px; background:var(--or)}
+  h1{
+    font-family:"Limelight",serif; font-weight:400; font-size:clamp(52px,15vw,104px); line-height:.95;
+    margin:18px 0 6px; color:var(--creme); text-shadow:0 2px 0 var(--rouge), 0 0 40px rgba(201,162,75,.25);
+  }
+  .date{font-size:18px; letter-spacing:.3em; color:var(--or-pale); margin-bottom:40px}
+  .date b{color:var(--creme); font-weight:600}
+
+  /* Tableau des départs (split-flap) */
+  .board{display:flex; gap:10px; justify-content:center}
+  .unit{display:flex; flex-direction:column; align-items:center; gap:10px}
+  .flap{
+    position:relative; min-width:64px; padding:14px 8px 10px; border-radius:6px;
+    background:linear-gradient(180deg,#121C33 0 50%, #0D1527 50% 100%);
+    border:1px solid rgba(201,162,75,.45); box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    font-family:"Limelight",serif; font-size:clamp(32px,10vw,48px); line-height:1; color:var(--creme);
+    font-variant-numeric:tabular-nums;
+  }
+  .flap::after{content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(0,0,0,.6)}
+  .flap.tick{animation:flip .35s ease}
+  @keyframes flip{0%{transform:rotateX(0)} 50%{transform:rotateX(-80deg)} 100%{transform:rotateX(0)}}
+  .label{font-size:11px; letter-spacing:.28em; text-transform:uppercase; color:var(--or-pale)}
+  .departs{margin-top:22px; font-size:13px; letter-spacing:.18em; text-transform:uppercase; opacity:.8}
+  .departs span{color:var(--rouge); font-weight:600}
+
+  .toast{
+    position:fixed; left:50%; bottom:28px; transform:translate(-50%,30px); opacity:0; transition:.35s;
+    background:var(--creme); color:var(--nuit); padding:12px 18px; border-radius:4px; font-size:15px;
+    border-left:4px solid var(--rouge); max-width:calc(100% - 32px); z-index:10; box-shadow:0 10px 30px rgba(0,0,0,.4)
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){ .cabin{animation-duration:60s} .flap.tick{animation:none} }
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="cable" aria-hidden="false">
+    <button class="cabin" id="cabin" aria-label="Une cabine de téléphérique passe…">
+      <svg viewBox="0 0 44 52" aria-hidden="true">
+        <line x1="22" y1="0" x2="22" y2="14" stroke="#C9A24B" stroke-width="2"/>
+        <circle cx="22" cy="4" r="4" fill="#C9A24B"/>
+        <rect x="4" y="14" width="36" height="32" rx="5" fill="#C8372D"/>
+        <rect x="9" y="19" width="11" height="11" rx="1.5" fill="#F3EAD7"/>
+        <rect x="24" y="19" width="11" height="11" rx="1.5" fill="#F3EAD7"/>
+        <text x="22" y="43" font-size="7" fill="#F3EAD7" text-anchor="middle" font-family="Josefin Sans" font-weight="600">2027</text>
+      </svg>
+    </button>
+  </div>
+
+  <svg class="peaks" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+    <polygon points="0,200 0,120 70,40 130,110 190,30 260,120 320,60 400,130 400,200" fill="#2E4470"/>
+    <polygon points="70,40 52,62 64,58 74,66 86,56" fill="#F3EAD7"/>
+    <polygon points="190,30 168,58 182,52 192,62 206,50" fill="#F3EAD7"/>
+    <polygon points="320,60 304,80 316,76 324,84 336,74" fill="#F3EAD7"/>
+    <polygon points="0,200 0,160 90,110 170,160 250,100 330,150 400,120 400,200" fill="#14203A"/>
+  </svg>
+
+  <div class="content">
+    <p class="kicker">Grand Hôtel des Neiges</p>
+    <h1>Réveillon</h1>
+    <p class="date">Jeudi <b>31 · XII · 2026</b></p>
+
+    <div class="board" role="timer" aria-live="off" aria-label="Compte à rebours jusqu’à minuit">
+      <div class="unit"><div class="flap" id="d">00</div><span class="label">Jours</span></div>
+      <div class="unit"><div class="flap" id="h">00</div><span class="label">Heures</span></div>
+      <div class="unit"><div class="flap" id="m">00</div><span class="label">Min</span></div>
+      <div class="unit"><div class="flap" id="s">00</div><span class="label">Sec</span></div>
+    </div>
+    <p class="departs">Dernier départ pour <span>2027</span> · Voie unique</p>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+  const target = new Date(2027,0,1,0,0,0).getTime();
+  const els = {d:d, h:h, m:m, s:s};
+  const prev = {};
+  function pad(n){return String(n).padStart(2,"0")}
+  function tick(){
+    let diff = Math.max(0, target - Date.now());
+    const v = {
+      d: Math.floor(diff/864e5), h: Math.floor(diff/36e5)%24,
+      m: Math.floor(diff/6e4)%60, s: Math.floor(diff/1e3)%60
+    };
+    for(const k in v){
+      const t = pad(v[k]);
+      if(prev[k]!==t){ els[k].textContent=t; els[k].classList.remove("tick"); void els[k].offsetWidth; els[k].classList.add("tick"); prev[k]=t; }
+    }
+    if(diff===0) document.querySelector(".departs").innerHTML = "Bonne année ! Le téléphérique est arrivé en <span>2027</span>.";
+  }
+  tick(); setInterval(tick,1000);
+
+  // Easter egg : la cabine
+  const lines = [
+    "Cabine n°2027 — direction minuit. Ceinture de paillettes obligatoire.",
+    "Le liftier vous salue. Il a déjà mis le champagne au frais.",
+    "Pas de forfait demandé : votre sourire suffit.",
+    "Vous avez attrapé la cabine ! Les suivants prendront le tire-fesses."
+  ];
+  let i=0; const toast=document.getElementById("toast"); let tt;
+  document.getElementById("cabin").addEventListener("click",()=>{
+    toast.textContent = lines[i++ % lines.length]; toast.classList.add("show");
+    clearTimeout(tt); tt=setTimeout(()=>toast.classList.remove("show"),3200);
+  });
+</script>
+</body>
+</html>
