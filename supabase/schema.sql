@@ -44,6 +44,11 @@ create table if not exists public.guests (
 alter table public.guests add column if not exists attending text check (attending in ('oui','non'));
 update public.guests set attending = 'oui' where attending is null and contribution_at is not null;
 
+-- La table du Récap : photo de l'invité (petite image compressée, data URL) et ordre d'arrivée à table
+alter table public.guests add column if not exists photo text check (photo is null or char_length(photo) <= 150000);
+alter table public.guests add column if not exists attending_at timestamptz;
+update public.guests set attending_at = coalesce(contribution_at, created_at) where attending = 'oui' and attending_at is null;
+
 alter table public.settings enable row level security;
 alter table public.themes   enable row level security;
 alter table public.guests   enable row level security;
@@ -73,11 +78,14 @@ returns json language sql stable security definer set search_path = public as $$
   from themes t;
 $$;
 
-create or replace function public._participants_json()
+-- p_token : l'invité qui regarde (« moi » = true sur sa ligne, pour le repérer à table)
+drop function if exists public._participants_json();
+create or replace function public._participants_json(p_token text default null)
 returns json language sql stable security definer set search_path = public as $$
   select coalesce(json_agg(json_build_object(
            'name', name, 'food', food, 'food_type', food_type, 'drink', drink,
-           'attending', attending, 'answered', contribution_at is not null)
+           'attending', attending, 'answered', contribution_at is not null,
+           'photo', photo, 'attending_at', attending_at, 'moi', p_token is not null and token = p_token)
          order by lower(name)), '[]'::json)
   from guests;
 $$;
@@ -157,6 +165,7 @@ begin
   if p_attending is null or p_attending not in ('oui','non') then raise exception 'reponse_manquante'; end if;
   update guests set
     attending = p_attending,
+    attending_at = case when p_attending = 'oui' then coalesce(case when attending = 'oui' then attending_at end, now()) end,
     theme_id  = case when p_attending = 'oui' then theme_id end,
     voted_at  = case when p_attending = 'oui' then voted_at end,
     food      = case when p_attending = 'oui' then food end,
@@ -202,7 +211,19 @@ begin
   if not (exists (select 1 from guests where token = p_token) or public._is_admin(p_key)) then
     raise exception 'lien_invalide';
   end if;
-  return public._participants_json();
+  return public._participants_json(p_token);
+end $$;
+
+-- Photo de l'invité pour la table (image réduite par la page). p_photo vide ou null = retirer.
+create or replace function public.guest_set_photo(p_token text, p_photo text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if nullif(p_photo, '') is not null
+     and (p_photo !~ '^data:image/(jpeg|png|webp);base64,' or char_length(p_photo) > 150000) then
+    raise exception 'photo_invalide';
+  end if;
+  update guests set photo = nullif(p_photo, '') where token = p_token;
+  if not found then raise exception 'lien_invalide'; end if;
 end $$;
 
 -- ---------------------------------------------------------------------
@@ -294,6 +315,7 @@ begin
   if p_attending is null or p_attending not in ('oui','non') then raise exception 'reponse_manquante'; end if;
   update guests set
     attending = p_attending,
+    attending_at = case when p_attending = 'oui' then coalesce(case when attending = 'oui' then attending_at end, now()) end,
     theme_id  = case when p_attending = 'oui' then theme_id end,
     voted_at  = case when p_attending = 'oui' then voted_at end,
     food      = case when p_attending = 'oui' then nullif(btrim(p_food), '') end,
@@ -307,11 +329,11 @@ end $$;
 --  Droits : seules les fonctions publiques sont appelables par la page
 -- ---------------------------------------------------------------------
 revoke all on function public._is_admin(text), public._require_admin(text), public._require_attending(text),
-  public._themes_json(), public._participants_json(), public._norm(text) from public, anon, authenticated;
+  public._themes_json(), public._participants_json(text), public._norm(text) from public, anon, authenticated;
 
 revoke all on function
   public.guest_login(text, boolean),
-  public.guest_get(text), public.guest_vote(text, uuid),
+  public.guest_get(text), public.guest_vote(text, uuid), public.guest_set_photo(text, text),
   public.guest_save_contribution(text, text, text, text), public.guest_set_attending(text, text),
   public.participants(text, text),
   public.admin_state(text), public.admin_set_deadline(text, timestamptz),
@@ -323,7 +345,7 @@ from public;
 
 grant execute on function
   public.guest_login(text, boolean),
-  public.guest_get(text), public.guest_vote(text, uuid),
+  public.guest_get(text), public.guest_vote(text, uuid), public.guest_set_photo(text, text),
   public.guest_save_contribution(text, text, text, text), public.guest_set_attending(text, text),
   public.participants(text, text),
   public.admin_state(text), public.admin_set_deadline(text, timestamptz),
@@ -339,4 +361,7 @@ to anon, authenticated;
 --  Pour en générer une nouvelle :
 --    update settings set admin_key = replace(gen_random_uuid()::text,'-','') where id = 1;
 -- ---------------------------------------------------------------------
+-- Supabase recharge la liste des fonctions (évite « Could not find the function … in the schema cache »)
+notify pgrst, 'reload schema';
+
 select admin_key as ta_cle_admin from public.settings where id = 1;

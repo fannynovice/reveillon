@@ -230,6 +230,33 @@ td.vide{font-family:var(--f-plume); font-size:17px}
 .msg{border-radius:3px; border-left:3px solid currentColor}
 .demo{background:var(--or); color:var(--encre)}
 @media (prefers-reduced-motion:reduce){ .theme.choisi{transform:none} }
+
+/* La table du réveillon : nappe crème bordée d'or, invités en cercle autour */
+.table-zone{position:relative; width:min(100%, 380px); aspect-ratio:1; margin:6px auto 10px}
+.plateau{position:absolute; left:50%; top:50%; width:52%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%;
+  background:radial-gradient(circle at 50% 40%, #FBF5E8, var(--creme) 62%, #E4D6B8); border:3px solid var(--or);
+  box-shadow:0 0 0 6px rgba(201,162,75,.18), 0 18px 40px rgba(0,0,0,.45), inset 0 0 22px rgba(201,162,75,.35);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--nuit)}
+.plateau b{font-family:var(--f-deco); font-weight:400; font-size:clamp(22px,7vw,30px); line-height:1; color:var(--rouge)}
+.plateau span{font-size:12px; letter-spacing:.16em; text-transform:uppercase; margin-top:4px}
+.plateau i{font-style:normal; font-size:20px; line-height:1; margin-bottom:4px}
+.place{position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; width:var(--s); z-index:1}
+.place .avatar{width:var(--s); height:var(--s); font-size:calc(var(--s) * .38)}
+.place small{display:block; max-width:calc(var(--s) + 26px); margin-top:3px; font-size:11px; line-height:1.15; text-align:center;
+  color:var(--creme); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.place.vide .avatar{background:transparent; border:2px dashed rgba(201,162,75,.45); box-shadow:none}
+.place.moi .avatar{box-shadow:0 0 0 3px var(--or-pale), 0 0 16px rgba(230,207,142,.7)}
+.place.moi small{color:var(--or-pale); font-weight:600}
+.place.arrive{animation:s-asseoir .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes s-asseoir{ from{opacity:0; transform:translate(-50%,-50%) scale(.2)} to{opacity:1; transform:translate(-50%,-50%) scale(1)} }
+.avatar{display:inline-flex; align-items:center; justify-content:center; flex:none; border-radius:50%; overflow:hidden;
+  border:2px solid var(--or); background:var(--rouge); color:var(--creme); font-family:var(--f-deco); box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.avatar img{width:100%; height:100%; object-fit:cover; display:block}
+.ma-photo{display:flex; gap:14px; align-items:center; margin-top:14px; padding-top:14px; border-top:1px solid var(--ligne)}
+.ma-photo .avatar{width:64px; height:64px; font-size:24px}
+.ma-photo label.bouton{margin:0; cursor:pointer}
+.ma-photo label.bouton.occupe{opacity:.55; pointer-events:none}
+@media (prefers-reduced-motion:reduce){ .place.arrive{animation:none} }
 </style>
 </head>
 <body>
@@ -267,10 +294,24 @@ td.vide{font-family:var(--f-plume); font-size:17px}
       </div>
     </div>
 
-    <section class="carte">
-      <h2>Les invités</h2>
-      <p class="grand-chiffre"><span id="nb-acceptes">0</span> <small>sur <span id="nb-invites">0</span> ont accepté l’invitation</small></p>
-      <p class="doux" id="detail-invites"></p>
+    <!-- La table : chaque invité qui accepte prend place, avec sa photo -->
+    <section class="carte" id="table-carte">
+      <h2>La table du réveillon</h2>
+      <div class="table-zone" id="table" role="img" aria-label="La table du réveillon"></div>
+      <p class="grand-chiffre" style="text-align:center"><span id="nb-acceptes">0</span> <small>sur <span id="nb-invites">0</span> ont accepté l’invitation</small></p>
+      <p class="doux" id="detail-invites" style="text-align:center"></p>
+      <div class="ma-photo" id="ma-photo" hidden>
+        <span class="avatar" id="ma-photo-apercu" aria-hidden="true"></span>
+        <div class="ma-photo-actions">
+          <p style="margin:0 0 8px" id="ma-photo-texte">Ajoutez votre photo pour qu’on vous reconnaisse à table.</p>
+          <div class="ligne">
+            <label class="bouton secondaire" for="photo-fichier" id="photo-bouton">Ajouter ma photo</label>
+            <input type="file" id="photo-fichier" accept="image/*" hidden>
+            <button type="button" class="secondaire petit" id="photo-retirer" hidden>Retirer</button>
+          </div>
+        </div>
+      </div>
+      <p class="doux" id="pas-a-table" style="text-align:center; margin-top:12px" hidden>Répondez « Je viens » pour prendre place à table.</p>
     </section>
 
     <section class="carte">
@@ -323,8 +364,11 @@ window.Mock = (() => {
   const themesJson = db => db.themes.slice()
     .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
     .map(t => ({ ...t, votes: db.guests.filter(g => g.theme_id === t.id).length }));
-  const participantsJson = db => db.guests.slice().sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
-    .map(g => ({ name: g.name, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at }));
+  const participantsJson = (db, moi) => db.guests.slice().sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+    .map(g => ({ name: g.name, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at,
+                 photo: g.photo || null, attending_at: g.attending_at || null, moi: !!moi && g.token === moi }));
+  // Comme en SQL : l'heure d'arrivée à table est gardée tant que l'invité reste « oui »
+  const arrivee = (g, rep) => rep === "oui" ? (g.attending === "oui" && g.attending_at) || maintenant() : null;
 
   const fns = {
     guest_get(db, a) {
@@ -367,12 +411,18 @@ window.Mock = (() => {
     guest_set_attending(db, a) {
       if (a.p_attending !== "oui" && a.p_attending !== "non") echec("reponse_manquante");
       const g = invite(db, a.p_token);
+      g.attending_at = arrivee(g, a.p_attending);
       g.attending = a.p_attending;
       if (a.p_attending === "non") Object.assign(g, { theme_id: null, voted_at: null, food: null, food_type: null, drink: null, contribution_at: null, contribution_by: null });
     },
     participants(db, a) {
       if (!(db.guests.some(g => g.token === a.p_token) || a.p_key === db.settings.admin_key)) echec("lien_invalide");
-      return participantsJson(db);
+      return participantsJson(db, a.p_token);
+    },
+    guest_set_photo(db, a) {
+      const p = a.p_photo || null;
+      if (p && (!/^data:image\/(jpeg|png|webp);base64,/.test(p) || p.length > 150000)) echec("photo_invalide");
+      invite(db, a.p_token).photo = p;
     },
     admin_state(db, a) {
       admin(db, a.p_key);
@@ -409,6 +459,7 @@ window.Mock = (() => {
       admin(db, a.p_key);
       const g = db.guests.find(x => x.id === a.p_id);
       if (g) {
+        g.attending_at = arrivee(g, a.p_attending);
         Object.assign(g, reponse(a), { contribution_at: maintenant(), contribution_by: "admin" });
         if (a.p_attending === "non") { g.theme_id = null; g.voted_at = null; }
       }
@@ -463,6 +514,7 @@ window.App = (() => {
     prenom_manquant: "Écrivez votre prénom.",
     prenom_inconnu: "Ce prénom n’est pas encore dans la liste des invités.",
     prenom_trop_long: "Ce prénom est trop long (80 caractères au maximum).",
+    photo_invalide: "Cette photo ne peut pas être enregistrée. Essayez une autre image (JPEG ou PNG).",
     prenom_ambigu: "Plusieurs invités ont ce prénom. Écrivez votre nom complet, tel que l’organisatrice l’a inscrit (par ex. avec l’initiale du nom).",
     vote_clos: "Le vote est clos : la date limite est passée.",
     theme_inconnu: "Ce thème n’existe plus. Rechargez la page.",
@@ -547,7 +599,7 @@ window.App = (() => {
 </script>
 <script>
 (() => {
-  const { rpc, el, message, messageErreur, jeton, etapes, verrouillerEtapes, typePlat, dateLisible, voteOuvert, exigerInvite, deconnecter } = App;
+  const { rpc, el, message, messageErreur, jeton, etapes, verrouillerEtapes, typePlat, dateLisible, voteOuvert, exigerInvite, deconnecter, photoSure } = App;
   if (!exigerInvite()) return;
   const $ = id => document.getElementById(id);
   // « Ce n'est pas vous ? » : on oublie le prénom mémorisé sur cet appareil
@@ -561,6 +613,101 @@ window.App = (() => {
   }
   const MINUIT = new Date(2027, 0, 1, 0, 0, 0).getTime();
   let etat = null, liste = [], afficheOuvert = null, rechargeVote = false, envoi = false;
+
+  // ---------- La table du réveillon
+  // Places = invités qui viennent (par ordre d'arrivée) + chaises vides pour ceux qui n'ont pas répondu.
+  const dejaAssis = new Set();   // pour n'animer que les nouveaux arrivants
+  let premierRendu = true;
+  const COULEURS = ["#C8372D", "#3E5A8A", "#8A5A2B", "#5E4A7A", "#2F6F6A", "#9C3D5C"];
+  const couleurDe = nom => COULEURS[[...nom].reduce((s, c) => s + c.charCodeAt(0), 0) % COULEURS.length];
+  // « Jo et Sam » → JS (on saute les petits mots de liaison)
+  const LIAISON = new Set(["et", "and", "de", "du", "des", "la", "le", "les", "d"]);
+  const initiales = nom => nom.trim().split(/[\s'’]+/).filter(m => /^\p{L}/u.test(m) && !LIAISON.has(m.toLowerCase()))
+    .slice(0, 2).map(m => m[0].toUpperCase()).join("") || "?";
+  function avatar(p) {
+    const src = photoSure(p.photo);
+    return src ? el("span", { class: "avatar" }, el("img", { src, alt: "" }))
+               : el("span", { class: "avatar", style: "background:" + couleurDe(p.name), text: initiales(p.name) });
+  }
+
+  function rendreTable(vient) {
+    const box = $("table"); box.textContent = "";
+    const assis = liste.filter(p => p.attending === "oui")
+      .sort((a, b) => (a.attending_at || "").localeCompare(b.attending_at || "") || a.name.localeCompare(b.name));
+    const libres = liste.filter(p => !p.attending).length;
+    const n = assis.length + libres;
+    box.append(el("div", { class: "plateau" },
+      el("i", { text: "🥂" }), el("b", { text: assis.length + (n ? " / " + n : "") }),
+      el("span", { text: n ? "à table" : "en attente" })));
+    box.setAttribute("aria-label", "La table du réveillon : " + assis.length + " invité" + (assis.length > 1 ? "s" : "") + " à table"
+      + (assis.length ? " (" + assis.map(p => p.name).join(", ") + ")" : "") + ", " + libres + " place" + (libres > 1 ? "s" : "") + " en attente.");
+
+    // Taille des places selon le nombre : elles doivent tenir sur le cercle
+    const W = box.clientWidth || 340, R = 0.405 * W;
+    const s = Math.round(Math.max(24, Math.min(60, (2 * Math.PI * R / Math.max(n, 1)) * 0.72)));
+    const avecNom = s >= 34;
+    box.style.setProperty("--s", s + "px");
+    const places = [...assis.map(p => ({ p })), ...Array.from({ length: libres }, () => ({ p: null }))];
+    places.forEach(({ p }, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(n, 1);     // la 1re place en haut, puis dans le sens des aiguilles
+      const style = "left:" + (50 + 40.5 * Math.cos(a)).toFixed(2) + "%; top:" + (50 + 40.5 * Math.sin(a)).toFixed(2) + "%";
+      if (!p) { box.append(el("div", { class: "place vide", style, title: "Place en attente d’une réponse" }, el("span", { class: "avatar" }))); return; }
+      const nouveau = !dejaAssis.has(p.name);
+      dejaAssis.add(p.name);
+      const prenom = p.name.trim().split(/\s+/)[0];
+      box.append(el("div", { class: "place" + (p.moi ? " moi" : "") + (nouveau ? " arrive" : ""), title: p.name + (p.moi ? " (vous)" : ""),
+          style: style + (nouveau && premierRendu ? "; animation-delay:" + (i * 0.08).toFixed(2) + "s" : "") },
+        avatar(p), avecNom ? el("small", { text: p.moi ? "Vous" : prenom }) : null));
+    });
+    // Invités repartis (« non ») : on les oublie pour qu'ils puissent réapparaître animés
+    [...dejaAssis].forEach(nom => { if (!assis.some(p => p.name === nom)) dejaAssis.delete(nom); });
+    premierRendu = false;
+
+    // Ma photo : seulement pour ceux qui viennent (ils sont à table)
+    const moi = liste.find(p => p.moi);
+    $("ma-photo").hidden = vient !== "oui" || !moi;
+    $("pas-a-table").hidden = vient === "oui";
+    if (vient === "oui" && moi) {
+      const ap = $("ma-photo-apercu"), av = avatar(moi);
+      ap.replaceChildren(...av.childNodes); ap.style.background = av.style.background;
+      $("photo-bouton").textContent = moi.photo ? "Changer ma photo" : "Ajouter ma photo";
+      $("ma-photo-texte").textContent = moi.photo ? "Votre photo est à table." : "Ajoutez votre photo pour qu’on vous reconnaisse à table.";
+      $("photo-retirer").hidden = !moi.photo;
+    }
+  }
+  // La table se redessine si l'écran change de largeur (rotation du téléphone)
+  let redim = null;
+  window.addEventListener("resize", () => { clearTimeout(redim); redim = setTimeout(() => { if (etat) rendreTable(etat.guest.attending); }, 150); });
+
+  // Photo : recadrée en carré et réduite à 240 px (≈ 20 Ko) avant l'envoi
+  async function photoCarree(fichier) {
+    const url = URL.createObjectURL(fichier);
+    try {
+      const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const cote = Math.min(img.naturalWidth, img.naturalHeight), T = Math.min(240, cote);
+      const c = document.createElement("canvas"); c.width = c.height = T;
+      c.getContext("2d").drawImage(img, (img.naturalWidth - cote) / 2, (img.naturalHeight - cote) / 2, cote, cote, 0, 0, T, T);
+      return c.toDataURL("image/jpeg", 0.82);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function envoyerPhoto(photo, ok) {
+    $("photo-bouton").classList.add("occupe"); $("photo-retirer").disabled = true;
+    try {
+      await rpc("guest_set_photo", { p_token: jeton, p_photo: photo });
+      message($("msg"), ok, "ok");
+      await charger();
+    } catch (e) { message($("msg"), messageErreur(e), "erreur"); }
+    $("photo-bouton").classList.remove("occupe"); $("photo-retirer").disabled = false;
+  }
+  $("photo-fichier").addEventListener("change", async () => {
+    const f = $("photo-fichier").files[0]; $("photo-fichier").value = "";
+    if (!f) return;
+    let photo;
+    try { photo = await photoCarree(f); }
+    catch (e) { message($("msg"), "Cette image ne peut pas être lue. Essayez une photo JPEG ou PNG.", "erreur"); return; }
+    envoyerPhoto(photo, "Votre photo est à table !");
+  });
+  $("photo-retirer").addEventListener("click", () => envoyerPhoto(null, "Photo retirée."));
 
   // Je viens / Je ne viens pas
   async function repondre(v) {
@@ -644,6 +791,7 @@ window.App = (() => {
     $("nb-invites").textContent = liste.length;
     $("detail-invites").textContent = non + " ne pourr" + (non > 1 ? "ont" : "a") + " pas venir · "
       + attente + " n’" + (attente > 1 ? "ont" : "a") + " pas encore répondu";
+    rendreTable(vient);
 
     // --- Récap des votes
     const total = themes.reduce((s, t) => s + t.votes, 0);

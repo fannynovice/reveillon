@@ -28,12 +28,20 @@ a le lien peut s'ajouter à la liste (l'admin peut supprimer un intrus).
 
 | Page | Rôle |
 |---|---|
-| `etape0.html?i=<jeton>` | **Récap** (le lien envoyé). En haut : décompte du nouvel an. Puis « Je viens / Je ne viens pas ». Si « je viens » : action prioritaire (voter tant que le vote est ouvert, puis « Ce que j'apporte » en priorité après la date limite). Décompte de fin de vote, nombre d'invités qui viennent / non / sans réponse, récap des votes, « Qui apporte quoi » (seulement ceux qui viennent). |
+| `etape0.html?i=<jeton>` | **Récap** (le lien envoyé). En haut : décompte du nouvel an. Puis « Je viens / Je ne viens pas ». Si « je viens » : action prioritaire (voter tant que le vote est ouvert, puis « Ce que j'apporte » en priorité après la date limite). Décompte de fin de vote, **la table du réveillon** (voir plus bas), récap des votes, « Qui apporte quoi » (seulement ceux qui viennent). |
 | `etape1.html?i=…` | **Vote du thème** : thèmes avec photo et description, un vote par invité, modifiable jusqu'à la date limite. Après un vote, retour automatique au Récap (`&vote=ok` affiche une confirmation). |
 | `etape2.html?i=…` | **Ce que j'apporte** : plat (salé / sucré) et boisson, aucun champ obligatoire. |
 | `admin.html` | Clé admin. Date limite du vote, thèmes + photo (réduite à 900 px, stockée en data URL), ajout progressif d'invités, liens à envoyer (WhatsApp / copier), « Saisir sa réponse » à la place d'un invité. |
 | `index.html` | **Lien unique** : connexion par prénom, puis `etape0`. Déjà connecté sur l'appareil → `etape0` directement. `?i=` → `etape0`. `?perdu=1` : invité introuvable (supprimé). |
 | `etape3.html` | Ancienne page, redirige vers `etape0`. |
+
+**La table du réveillon** (Récap) : table ronde (nappe crème bordée d'or) ; les invités « oui » s'assoient dans l'ordre
+d'arrivée (`attending_at`, réglé quand l'invité passe à « oui »), puis une chaise vide (pointillés) par invité sans
+réponse ; les « non » n'apparaissent pas. Avatar = photo de l'invité, sinon initiales sur une couleur tirée du nom.
+Taille des places calculée pour tenir sur le cercle (24 à 60 px ; prénoms affichés à partir de 34 px). Les nouveaux
+arrivants apparaissent avec une petite animation. L'invité est repéré par un halo or (« Vous », champ `moi` de
+`participants`). Sous la table, s'il vient : « Ajouter / Changer ma photo », « Retirer ». La photo est recadrée en
+carré 240 px JPEG dans la page (≈ 5 à 25 Ko), enregistrée par `guest_set_photo` (data URL, 150 000 caractères max).
 
 Règles : les étapes 1 et 2 ne sont accessibles qu'aux invités qui ont dit « Je viens » (verrou dans la page **et** dans
 Supabase via `_require_attending`). Répondre « Je ne viens pas » efface le vote et l'apport de l'invité.
@@ -69,8 +77,9 @@ Supabase via `_require_attending`). Répondre « Je ne viens pas » efface le vo
 
 ## Reste à faire / points ouverts
 
-- `supabase/schema.sql` a changé (réponse « Je viens / Non », verrou des étapes, puis `guest_login` pour le lien
-  unique le 28/11/2026) : **le relancer dans Supabase**, sinon la connexion par prénom échoue en ligne.
+- `supabase/schema.sql` a changé (réponse « Je viens / Non », verrou des étapes, `guest_login` pour le lien
+  unique, puis photos et ordre d'arrivée pour la table) : **le relancer dans Supabase** après chaque envoi, sinon la
+  page en ligne appelle des fonctions absentes. Le script se termine par `notify pgrst, 'reload schema'`.
 - Tester en local : `.claude/serve.ps1 -Demo` (serveur PowerShell, sert un `config.js` vide = mode démo sans
   toucher au vrai fichier). Le dossier `.claude/` est exclu de Git via `.git/info/exclude`.
   Il n'a jamais été exécuté sur un vrai Supabase par Claude : à vérifier.

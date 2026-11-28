@@ -9,7 +9,7 @@ Pour reprendre le travail avec Claude, voir [`CLAUDE.md`](CLAUDE.md).
 
 | Page | Pour qui | Rôle |
 |---|---|---|
-| `etape0.html?i=…` | Invité | **Récap** (lien envoyé) : décompte du nouvel an, « Je viens / Je ne viens pas », action prioritaire, décompte de fin de vote, invités qui viennent / non / sans réponse, récap des votes, qui apporte quoi (seulement ceux qui viennent) |
+| `etape0.html?i=…` | Invité | **Récap** : décompte du nouvel an, « Je viens / Je ne viens pas », action prioritaire, décompte de fin de vote, **la table du réveillon** qui se remplit au fil des acceptations (avec la photo de chacun, à ajouter soi-même), récap des votes, qui apporte quoi (seulement ceux qui viennent) |
 | `etape1.html?i=…` | Invité qui vient | **Vote du thème** (photo + description), modifiable jusqu'à la date limite ; après un vote, retour au Récap |
 | `etape2.html?i=…` | Invité qui vient | **Ce que j'apporte** : plat (salé / sucré) et boisson, rien d'obligatoire |
 | `admin.html` | Organisatrice | Date limite du vote, thèmes et photos, ajout d'invités, liens à envoyer, saisie de la réponse d'un invité |
