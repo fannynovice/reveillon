@@ -1,0 +1,11 @@
+// =====================================================================
+//  Connexion à Supabase (Project Settings > API).
+//  Laisser vide = mode démo : tout reste dans ce navigateur, clé admin « demo ».
+// =====================================================================
+window.REVEILLON = {
+  // ex. "https://abcdxyz.supabase.co"
+  supabaseUrl: "",
+  // Clé publique "anon public" (eyJ…) ou "publishable" (sb_publishable_…).
+  // Ne JAMAIS mettre ici la clé "service_role" / "secret".
+  supabaseKey: "",
+};

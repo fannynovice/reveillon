@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Administration du réveillon</title>
+<style>
+/* Style volontairement neutre : le thème visuel viendra plus tard. */
+:root{
+  --bg:#F6F6F4; --carte:#FFFFFF; --texte:#1D1F24; --doux:#61656F; --ligne:#DADCE0;
+  --accent:#2453C7; --accent-fond:#E7EDFB; --ok:#1E7A46; --ok-fond:#E3F3E9; --erreur:#B3261E; --erreur-fond:#FBE9E7;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15171B; --carte:#1F2228; --texte:#ECEDEF; --doux:#A3A7B0; --ligne:#353942;
+    --accent:#8EADF5; --accent-fond:#232D44; --ok:#7BD49E; --ok-fond:#1C3326; --erreur:#F2A39C; --erreur-fond:#3A2220; color-scheme:dark }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--texte); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif}
+main{max-width:680px; margin:0 auto; padding:20px max(16px, env(safe-area-inset-right)) 60px max(16px, env(safe-area-inset-left))}
+h1{font-size:24px; margin:8px 0 4px; line-height:1.2}
+h2{font-size:19px; margin:0 0 12px}
+p{margin:0 0 12px}
+a{color:var(--accent)}
+.doux{color:var(--doux); font-size:14px}
+.carte{background:var(--carte); border:1px solid var(--ligne); border-radius:10px; padding:16px; margin:16px 0}
+.pile{display:grid; gap:12px}
+.ligne{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+
+/* Étapes */
+nav.etapes{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 0 8px}
+nav.etapes a{display:block; text-align:center; padding:8px 4px; border-radius:8px; background:var(--carte); border:1px solid var(--ligne);
+  color:var(--doux); text-decoration:none; font-size:13px; line-height:1.25}
+nav.etapes a b{display:block; font-size:15px; color:var(--texte)}
+nav.etapes a[aria-current="page"]{border-color:var(--accent); background:var(--accent-fond)}
+nav.etapes a[aria-current="page"] b{color:var(--accent)}
+
+/* Formulaires */
+label{display:block; font-weight:600; font-size:14px; margin-bottom:4px}
+input[type=text], input[type=password], input[type=datetime-local], textarea, select{
+  width:100%; font:inherit; color:inherit; background:var(--bg); border:1px solid var(--ligne); border-radius:8px; padding:10px 12px}
+textarea{min-height:90px; resize:vertical}
+fieldset{border:0; padding:0; margin:0}
+legend{font-weight:600; font-size:14px; margin-bottom:6px; padding:0}
+.radios{display:flex; flex-wrap:wrap; gap:8px}
+.radios label{display:flex; gap:6px; align-items:center; font-weight:400; border:1px solid var(--ligne); border-radius:8px; padding:8px 12px; margin:0; cursor:pointer}
+button, .bouton{font:inherit; font-weight:600; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:8px; padding:10px 16px; cursor:pointer; text-decoration:none; display:inline-block; min-height:44px}
+@media (prefers-color-scheme: dark){ button, .bouton{color:#111} }
+button.secondaire, .bouton.secondaire{background:transparent; color:var(--accent)}
+button.danger{background:transparent; color:var(--erreur); border-color:var(--erreur)}
+button.petit{padding:6px 10px; min-height:36px; font-size:14px}
+button:disabled{opacity:.55; cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* Messages */
+.msg{border-radius:8px; padding:10px 12px; margin:12px 0; font-size:15px}
+.msg.ok{background:var(--ok-fond); color:var(--ok)}
+.msg.erreur{background:var(--erreur-fond); color:var(--erreur)}
+.msg.info{background:var(--accent-fond); color:var(--accent)}
+.demo{background:#FFE58F; color:#3A2E00; text-align:center; font-size:13px; padding:6px 12px}
+
+/* Thèmes */
+.theme{display:grid; grid-template-columns:96px 1fr; gap:12px; align-items:start}
+.theme img, .theme .sans-photo{width:96px; height:96px; object-fit:cover; border-radius:8px; background:var(--bg); border:1px solid var(--ligne)}
+.theme .sans-photo{display:grid; place-items:center; color:var(--doux); font-size:12px; text-align:center}
+.theme h3{margin:0 0 4px; font-size:17px}
+.theme p{font-size:15px; color:var(--doux); margin-bottom:8px}
+.theme.choisi{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent)}
+.badge{display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:99px; background:var(--accent-fond); color:var(--accent)}
+.badge.ok{background:var(--ok-fond); color:var(--ok)}
+.badge.gris{background:var(--bg); color:var(--doux); border:1px solid var(--ligne)}
+.barre{height:6px; border-radius:3px; background:var(--bg); overflow:hidden; margin:6px 0}
+.barre i{display:block; height:100%; background:var(--accent)}
+
+/* Tableaux */
+.tableau{overflow-x:auto}
+table{width:100%; border-collapse:collapse; font-size:15px}
+th, td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--ligne); vertical-align:top}
+th{font-size:13px; color:var(--doux); font-weight:600}
+td.vide{color:var(--doux); font-style:italic}
+
+/* Admin : liste des invités */
+.invite{border-top:1px solid var(--ligne); padding:12px 0}
+.invite:first-child{border-top:0}
+.invite .nom{font-weight:600}
+.invite .actions{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.invite form{margin-top:10px; padding:12px; background:var(--bg); border-radius:8px}
+.lien{font-size:13px; color:var(--doux); overflow-wrap:anywhere}
+.apercu{max-width:160px; border-radius:8px; display:block; margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Administration</h1>
+
+  <!-- Connexion -->
+  <form id="connexion" class="carte pile" novalidate>
+    <div>
+      <label for="cle">Clé admin</label>
+      <input type="password" id="cle" autocomplete="current-password">
+      <p class="doux" style="margin-top:6px">Elle s’affiche dans Supabase quand tu exécutes schema.sql. En mode démo, c’est « demo ».</p>
+    </div>
+    <div><button type="submit">Ouvrir</button></div>
+  </form>
+  <div id="msg" class="msg" hidden role="status"></div>
+
+  <div id="admin" hidden>
+    <p class="ligne"><span class="doux" id="resume"></span> <button type="button" class="secondaire petit" id="deconnexion">Se déconnecter</button></p>
+
+    <!-- 1. Date limite -->
+    <section class="carte">
+      <h2>Date limite du vote</h2>
+      <form id="f-deadline" class="pile" novalidate>
+        <div>
+          <label for="deadline">Le vote ferme le</label>
+          <input type="datetime-local" id="deadline">
+        </div>
+        <p class="doux" id="deadline-etat"></p>
+        <div class="ligne">
+          <button type="submit">Enregistrer la date</button>
+          <button type="button" class="secondaire" id="deadline-aucune">Pas de date limite</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. Thèmes -->
+    <section class="carte">
+      <h2>Thèmes proposés</h2>
+      <div id="themes"></div>
+      <form id="f-theme" class="pile carte" novalidate>
+        <h3 id="f-theme-titre" style="margin:0">Ajouter un thème</h3>
+        <div>
+          <label for="t-nom">Nom</label>
+          <input type="text" id="t-nom" maxlength="80" placeholder="ex. Après-ski années 80">
+        </div>
+        <div>
+          <label for="t-desc">Description</label>
+          <textarea id="t-desc" maxlength="600" placeholder="Une ou deux phrases pour donner envie."></textarea>
+        </div>
+        <div>
+          <label for="t-photo">Photo</label>
+          <input type="file" id="t-photo" accept="image/*">
+          <img id="t-apercu" class="apercu" alt="Aperçu de la photo" hidden>
+          <label style="font-weight:400; margin-top:8px" id="t-retirer-zone" hidden><input type="checkbox" id="t-retirer"> Retirer la photo actuelle</label>
+        </div>
+        <div>
+          <label for="t-pos">Ordre d’affichage</label>
+          <input type="text" id="t-pos" inputmode="numeric" maxlength="3" value="0" style="max-width:100px">
+        </div>
+        <div class="ligne">
+          <button type="submit" id="t-ok">Ajouter le thème</button>
+          <button type="button" class="secondaire" id="t-annuler" hidden>Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Invités -->
+    <section class="carte">
+      <h2>Invités et liens d’inscription</h2>
+      <form id="f-invites" class="pile" novalidate>
+        <div>
+          <label for="noms">Ajouter des invités (un nom par ligne)</label>
+          <textarea id="noms" placeholder="Camille&#10;Jo et Sam&#10;Famille Martin"></textarea>
+        </div>
+        <div><button type="submit">Ajouter</button></div>
+      </form>
+      <p class="doux" style="margin-top:12px">Chaque invité a son propre lien. Envoie-le par WhatsApp ou copie-le. Tu peux saisir l’étape 2 à sa place avec « Saisir l’apport ».</p>
+      <div class="ligne" style="margin:8px 0"><a class="bouton secondaire" id="voir-etape3" href="#" hidden>Voir la page des participants</a></div>
+      <div id="invites"></div>
+    </section>
+  </div>
+</main>
+
+<script src="config.js" onerror="window.REVEILLON={}"></script>
+<script>
+// =====================================================================
+//  Mode démo : imite les fonctions Supabase de schema.sql dans le
+//  navigateur (localStorage). Utilisé seulement si config.js est vide.
+//  Clé admin en démo : « demo ».
+// =====================================================================
+window.Mock = (() => {
+  const K = "reveillon-demo";
+  const neuf = () => ({ settings: { vote_deadline: null, admin_key: "demo" }, themes: [], guests: [] });
+  const charger = () => { try { return JSON.parse(localStorage.getItem(K)) || neuf(); } catch (e) { return neuf(); } };
+  const garder = db => { try { localStorage.setItem(K, JSON.stringify(db)); } catch (e) {} };
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  const jeton = () => uid().replace(/-/g, "");
+  const nn = s => { s = (s || "").trim(); return s || null; };
+  const echec = m => { throw new Error(m); };
+  const maintenant = () => new Date().toISOString();
+
+  const admin = (db, k) => { if (k !== db.settings.admin_key) echec("acces_refuse"); };
+  const invite = (db, t) => db.guests.find(g => g.token === t) || echec("lien_invalide");
+  const themesJson = db => db.themes.slice()
+    .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
+    .map(t => ({ ...t, votes: db.guests.filter(g => g.theme_id === t.id).length }));
+  const participantsJson = db => db.guests.slice().sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+    .map(g => ({ name: g.name, food: g.food, food_type: g.food_type, drink: g.drink, answered: !!g.contribution_at }));
+
+  const fns = {
+    guest_get(db, a) {
+      const g = invite(db, a.p_token);
+      return { guest: { name: g.name, theme_id: g.theme_id, food: g.food, food_type: g.food_type, drink: g.drink, answered: !!g.contribution_at },
+               deadline: db.settings.vote_deadline, themes: themesJson(db) };
+    },
+    guest_vote(db, a) {
+      const d = db.settings.vote_deadline;
+      if (d && Date.now() > new Date(d).getTime()) echec("vote_clos");
+      if (!db.themes.some(t => t.id === a.p_theme)) echec("theme_inconnu");
+      const g = invite(db, a.p_token); g.theme_id = a.p_theme; g.voted_at = maintenant();
+    },
+    guest_save_contribution(db, a) {
+      const g = invite(db, a.p_token);
+      Object.assign(g, { food: nn(a.p_food), food_type: a.p_food_type || null, drink: nn(a.p_drink), contribution_at: maintenant(), contribution_by: "invite" });
+    },
+    participants(db, a) {
+      if (!(db.guests.some(g => g.token === a.p_token) || a.p_key === db.settings.admin_key)) echec("lien_invalide");
+      return participantsJson(db);
+    },
+    admin_state(db, a) {
+      admin(db, a.p_key);
+      return { deadline: db.settings.vote_deadline, themes: themesJson(db), guests: db.guests };
+    },
+    admin_set_deadline(db, a) { admin(db, a.p_key); db.settings.vote_deadline = a.p_deadline; },
+    admin_save_theme(db, a) {
+      admin(db, a.p_key);
+      if (!a.p_id) {
+        const t = { id: uid(), name: a.p_name.trim(), description: nn(a.p_description), photo: a.p_photo || null, position: a.p_position || 0, created_at: maintenant() };
+        db.themes.push(t); return t.id;
+      }
+      const t = db.themes.find(x => x.id === a.p_id) || echec("theme_inconnu");
+      t.name = a.p_name.trim(); t.description = nn(a.p_description);
+      if (a.p_photo !== null && a.p_photo !== undefined) t.photo = a.p_photo || null;
+      if (a.p_position !== null && a.p_position !== undefined) t.position = a.p_position;
+      return t.id;
+    },
+    admin_delete_theme(db, a) {
+      admin(db, a.p_key);
+      db.themes = db.themes.filter(t => t.id !== a.p_id);
+      db.guests.forEach(g => { if (g.theme_id === a.p_id) g.theme_id = null; });
+    },
+    admin_add_guests(db, a) {
+      admin(db, a.p_key);
+      const noms = (a.p_names || []).map(n => n.trim()).filter(n => n && n.length <= 80);
+      noms.forEach(name => db.guests.push({ id: uid(), token: jeton(), name, theme_id: null, voted_at: null, food: null, food_type: null,
+        drink: null, contribution_at: null, contribution_by: null, created_at: maintenant() }));
+      return noms.length;
+    },
+    admin_rename_guest(db, a) { admin(db, a.p_key); const g = db.guests.find(x => x.id === a.p_id); if (g) g.name = a.p_name.trim(); },
+    admin_delete_guest(db, a) { admin(db, a.p_key); db.guests = db.guests.filter(g => g.id !== a.p_id); },
+    admin_set_contribution(db, a) {
+      admin(db, a.p_key);
+      const g = db.guests.find(x => x.id === a.p_id);
+      if (g) Object.assign(g, { food: nn(a.p_food), food_type: a.p_food_type || null, drink: nn(a.p_drink), contribution_at: maintenant(), contribution_by: "admin" });
+    },
+  };
+
+  return {
+    async call(fn, args) {
+      if (!fns[fn]) throw new Error("fonction_inconnue");
+      const db = charger();
+      const r = fns[fn](db, args || {});
+      garder(db);
+      return r === undefined ? null : JSON.parse(JSON.stringify(r));
+    },
+    reset() { try { localStorage.removeItem(K); } catch (e) {} },
+  };
+})();
+</script>
+<script>
+// =====================================================================
+//  Code commun à toutes les pages.
+// =====================================================================
+window.App = (() => {
+  const CFG = window.REVEILLON || {};
+  const DEMO = !(CFG.supabaseUrl && CFG.supabaseKey);
+
+  // Appel d'une fonction Supabase (ou du mode démo)
+  async function rpc(fn, args = {}) {
+    if (DEMO) return window.Mock.call(fn, args);
+    const headers = { "Content-Type": "application/json", apikey: CFG.supabaseKey };
+    if (CFG.supabaseKey.startsWith("eyJ")) headers.Authorization = "Bearer " + CFG.supabaseKey;
+    let r;
+    try {
+      r = await fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers, body: JSON.stringify(args) });
+    } catch (e) { throw new Error("reseau"); }
+    const texte = await r.text();
+    let corps = null; try { corps = texte ? JSON.parse(texte) : null; } catch (e) {}
+    if (!r.ok) throw new Error((corps && corps.message) || "HTTP " + r.status);
+    return corps;
+  }
+
+  const MESSAGES = {
+    lien_invalide: "Ce lien d’invitation n’est pas valide. Vérifiez le lien reçu, ou demandez-en un nouveau à l’organisatrice.",
+    vote_clos: "Le vote est clos : la date limite est passée.",
+    theme_inconnu: "Ce thème n’existe plus. Rechargez la page.",
+    acces_refuse: "Clé admin incorrecte.",
+    reseau: "Connexion impossible. Vérifiez votre réseau et réessayez.",
+  };
+  const messageErreur = e => MESSAGES[e && e.message] || "Une erreur est survenue (" + (e && e.message) + "). Réessayez.";
+
+  // Jeton de l'invité, lu dans l'adresse : etape1.html?i=XXXX
+  const jeton = new URLSearchParams(location.search).get("i") || "";
+
+  // Petit constructeur d'éléments (textContent uniquement : pas d'injection HTML)
+  function el(tag, props = {}, ...enfants) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else if (k in n && typeof v !== "string") n[k] = v;
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    enfants.flat().forEach(c => { if (c !== null && c !== undefined && c !== false) n.append(c); });
+    return n;
+  }
+
+  function message(cible, texte, type = "info") {
+    cible.textContent = "";
+    if (!texte) { cible.hidden = true; return; }
+    cible.hidden = false; cible.className = "msg " + type; cible.textContent = texte;
+  }
+
+  // Seules les images compressées (data:image) ou https sont affichées
+  const photoSure = src => (typeof src === "string" && /^(data:image\/(jpeg|png|webp|gif);base64,|https:\/\/)/.test(src)) ? src : null;
+
+  function dateLisible(iso) {
+    if (!iso) return "";
+    return new Date(iso).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  }
+  const voteOuvert = deadline => !deadline || Date.now() <= new Date(deadline).getTime();
+
+  // Barre des 3 étapes invité
+  function etapes(courante) {
+    const q = jeton ? "?i=" + encodeURIComponent(jeton) : "";
+    const items = [["etape1.html", "1", "Vote du thème"], ["etape2.html", "2", "Ce que j’apporte"], ["etape3.html", "3", "Les participants"]];
+    return el("nav", { class: "etapes", "aria-label": "Étapes" },
+      items.map(([href, n, txt], i) => el("a", { href: href + q, "aria-current": i + 1 === courante ? "page" : null },
+        el("b", { text: "Étape " + n }), txt)));
+  }
+
+  function bandeauDemo() {
+    if (!DEMO) return;
+    document.body.prepend(el("div", { class: "demo", text: "Mode démo : Supabase n’est pas branché, les données restent dans ce navigateur (clé admin : demo)." }));
+  }
+  document.addEventListener("DOMContentLoaded", bandeauDemo);
+
+  const typePlat = t => t === "sale" ? "salé" : t === "sucre" ? "sucré" : "";
+
+  return { DEMO, rpc, messageErreur, jeton, el, message, photoSure, dateLisible, voteOuvert, etapes, typePlat };
+})();
+</script>
+<script>
+(() => {
+  const { rpc, el, message, messageErreur, photoSure, dateLisible, voteOuvert, typePlat } = App;
+  const $ = id => document.getElementById(id);
+  const STOCKAGE = "reveillon-admin-cle";
+  let CLE = "", etat = null, themeEdite = null, photoNouvelle = null, apportOuvert = null;
+
+  const lire = () => { try { return localStorage.getItem(STOCKAGE) || ""; } catch (e) { return ""; } };
+  const ecrire = v => { try { v ? localStorage.setItem(STOCKAGE, v) : localStorage.removeItem(STOCKAGE); } catch (e) {} };
+  const flash = (t, type = "ok") => { message($("msg"), t, type); };
+
+  // ---------- Connexion
+  async function ouvrir(cle) {
+    try {
+      etat = await rpc("admin_state", { p_key: cle });
+      CLE = cle; ecrire(cle);
+      $("connexion").hidden = true; $("admin").hidden = false; message($("msg"), "");
+      rendre();
+    } catch (e) {
+      ecrire(""); $("connexion").hidden = false; $("admin").hidden = true;
+      flash(messageErreur(e), "erreur");
+    }
+  }
+  async function recharger() { etat = await rpc("admin_state", { p_key: CLE }); rendre(); }
+  $("connexion").addEventListener("submit", ev => { ev.preventDefault(); const c = $("cle").value.trim(); if (c) ouvrir(c); });
+  $("deconnexion").addEventListener("click", () => { ecrire(""); location.reload(); });
+
+  // Action admin générique : appel, rechargement, message
+  async function action(fn, args, ok) {
+    try { const r = await rpc(fn, Object.assign({ p_key: CLE }, args)); await recharger(); if (ok) flash(ok); return r; }
+    catch (e) { flash(messageErreur(e), "erreur"); throw e; }
+  }
+
+  function rendre() {
+    const { guests, themes, deadline } = etat;
+    const votants = guests.filter(g => g.theme_id).length, apports = guests.filter(g => g.contribution_at).length;
+    $("resume").textContent = guests.length + " invités · " + votants + " votes · " + apports + " apports saisis";
+    rendreDeadline(deadline); rendreThemes(themes); rendreInvites(guests, themes);
+  }
+
+  // ---------- 1. Date limite
+  const versChamp = iso => { if (!iso) return ""; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  function rendreDeadline(deadline) {
+    $("deadline").value = versChamp(deadline);
+    $("deadline-etat").textContent = !deadline ? "Aucune date limite : le vote reste ouvert."
+      : (voteOuvert(deadline) ? "Vote ouvert jusqu’au " : "Vote clos depuis le ") + dateLisible(deadline) + ".";
+  }
+  $("f-deadline").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const v = $("deadline").value;
+    if (!v) { flash("Choisis une date et une heure, ou clique sur « Pas de date limite ».", "erreur"); return; }
+    action("admin_set_deadline", { p_deadline: new Date(v).toISOString() }, "Date limite enregistrée.").catch(() => {});
+  });
+  $("deadline-aucune").addEventListener("click", () => action("admin_set_deadline", { p_deadline: null }, "Date limite retirée : le vote reste ouvert.").catch(() => {}));
+
+  // ---------- 2. Thèmes
+  function rendreThemes(themes) {
+    const box = $("themes"); box.textContent = "";
+    if (!themes.length) box.append(el("p", { class: "doux", text: "Aucun thème pour l’instant. Ajoute le premier ci-dessous." }));
+    themes.forEach(t => {
+      const src = photoSure(t.photo);
+      box.append(el("article", { class: "carte theme" },
+        src ? el("img", { src, alt: "Photo du thème " + t.name }) : el("div", { class: "sans-photo", text: "Pas de photo" }),
+        el("div", {},
+          el("h3", { text: t.name }),
+          t.description ? el("p", { text: t.description }) : null,
+          el("p", { class: "doux", text: t.votes + " vote" + (t.votes > 1 ? "s" : "") + " · ordre " + t.position }),
+          el("div", { class: "ligne" },
+            el("button", { type: "button", class: "petit secondaire", text: "Modifier", onclick: () => editerTheme(t) }),
+            el("button", { type: "button", class: "petit danger", text: "Supprimer", onclick: () => {
+              if (confirm("Supprimer le thème « " + t.name + " » ? Les " + t.votes + " vote(s) pour ce thème seront annulés.")) {
+                action("admin_delete_theme", { p_id: t.id }, "Thème supprimé.").catch(() => {});
+                if (themeEdite && themeEdite.id === t.id) resetTheme();
+              }
+            } })))));
+    });
+  }
+  function editerTheme(t) {
+    themeEdite = t; photoNouvelle = null;
+    $("f-theme-titre").textContent = "Modifier « " + t.name + " »";
+    $("t-nom").value = t.name; $("t-desc").value = t.description || ""; $("t-pos").value = t.position || 0;
+    $("t-photo").value = ""; $("t-retirer").checked = false; $("t-retirer-zone").hidden = !t.photo;
+    const src = photoSure(t.photo); $("t-apercu").hidden = !src; if (src) $("t-apercu").src = src;
+    $("t-ok").textContent = "Enregistrer les modifications"; $("t-annuler").hidden = false;
+    $("f-theme").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function resetTheme() {
+    themeEdite = null; photoNouvelle = null; $("f-theme").reset(); $("t-pos").value = 0;
+    $("t-apercu").hidden = true; $("t-retirer-zone").hidden = true;
+    $("f-theme-titre").textContent = "Ajouter un thème"; $("t-ok").textContent = "Ajouter le thème"; $("t-annuler").hidden = true;
+  }
+  $("t-annuler").addEventListener("click", resetTheme);
+
+  // Photo : réduite à 900 px et compressée en JPEG (≈ 100 Ko) avant d'être enregistrée
+  async function reduirePhoto(fichier) {
+    const url = URL.createObjectURL(fichier);
+    try {
+      const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", 0.78);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  $("t-photo").addEventListener("change", async () => {
+    const f = $("t-photo").files[0]; photoNouvelle = null;
+    if (!f) return;
+    try { photoNouvelle = await reduirePhoto(f); $("t-apercu").src = photoNouvelle; $("t-apercu").hidden = false; $("t-retirer").checked = false; }
+    catch (e) { flash("Cette image ne peut pas être lue. Essaie une photo JPEG ou PNG.", "erreur"); $("t-photo").value = ""; }
+  });
+  $("f-theme").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const nom = $("t-nom").value.trim();
+    if (!nom) { flash("Donne un nom au thème.", "erreur"); $("t-nom").focus(); return; }
+    let photo = photoNouvelle;                         // nouvelle photo
+    if (!photo && $("t-retirer").checked) photo = "";  // retirer
+    if (!photo && photo !== "" && !themeEdite) photo = "";
+    if (!photo && photo !== "") photo = null;          // garder l'actuelle
+    $("t-ok").disabled = true;
+    try {
+      await action("admin_save_theme", { p_id: themeEdite ? themeEdite.id : null, p_name: nom, p_description: $("t-desc").value.trim(),
+        p_photo: photo, p_position: parseInt($("t-pos").value, 10) || 0 }, themeEdite ? "Thème modifié." : "Thème ajouté.");
+      resetTheme();
+    } catch (e) {}
+    $("t-ok").disabled = false;
+  });
+
+  // ---------- 3. Invités
+  const lienDe = g => new URL("etape1.html?i=" + encodeURIComponent(g.token), location.href).href;
+  function texteInvitation(g) {
+    return "Bonjour " + g.name + " ! Tu es invité·e au réveillon du 31 décembre 🎉\n"
+      + "1) Vote pour le thème  2) Dis-nous ce que tu apportes  3) Découvre qui vient.\n"
+      + "Ton lien personnel : " + lienDe(g);
+  }
+  async function copier(texte, quoi) {
+    try { await navigator.clipboard.writeText(texte); flash(quoi + " copié."); }
+    catch (e) { window.prompt("Copie ce texte :", texte); }
+  }
+
+  function rendreInvites(guests, themes) {
+    const nomTheme = id => (themes.find(t => t.id === id) || {}).name;
+    const box = $("invites"); box.textContent = "";
+    const premier = guests[0];
+    $("voir-etape3").hidden = !premier;
+    if (premier) $("voir-etape3").href = "etape3.html?i=" + encodeURIComponent(premier.token);
+    if (!guests.length) { box.append(el("p", { class: "doux", text: "Aucun invité pour l’instant." })); return; }
+
+    guests.forEach(g => {
+      const apport = g.contribution_at
+        ? [g.food ? g.food + (g.food_type ? " (" + typePlat(g.food_type) + ")" : "") : null, g.drink ? "boisson : " + g.drink : null].filter(Boolean).join(" · ") || "rien d’indiqué"
+        : null;
+      const ligne = el("div", { class: "invite" },
+        el("div", { class: "ligne" },
+          el("span", { class: "nom", text: g.name }),
+          g.theme_id ? el("span", { class: "badge ok", text: "A voté : " + (nomTheme(g.theme_id) || "?") }) : el("span", { class: "badge gris", text: "Pas voté" }),
+          g.contribution_at ? el("span", { class: "badge ok", text: g.contribution_by === "admin" ? "Apport saisi par toi" : "Apport saisi" }) : el("span", { class: "badge gris", text: "Apport non saisi" })),
+        apport ? el("p", { class: "doux", style: "margin:4px 0 0", text: "Apporte : " + apport }) : null,
+        el("p", { class: "lien", style: "margin:4px 0 0", text: lienDe(g) }),
+        el("div", { class: "actions" },
+          el("a", { class: "bouton petit", style: "padding:6px 10px; min-height:36px; font-size:14px", target: "_blank", rel: "noopener",
+            href: "https://wa.me/?text=" + encodeURIComponent(texteInvitation(g)), text: "Envoyer sur WhatsApp" }),
+          el("button", { type: "button", class: "petit secondaire", text: "Copier le lien", onclick: () => copier(lienDe(g), "Lien") }),
+          el("button", { type: "button", class: "petit secondaire", text: "Copier le message", onclick: () => copier(texteInvitation(g), "Message") }),
+          el("button", { type: "button", class: "petit secondaire", text: apportOuvert === g.id ? "Fermer" : "Saisir l’apport",
+            onclick: () => { apportOuvert = apportOuvert === g.id ? null : g.id; rendre(); } }),
+          el("button", { type: "button", class: "petit secondaire", text: "Renommer", onclick: () => {
+            const n = window.prompt("Nouveau nom pour " + g.name + " :", g.name);
+            if (n && n.trim() && n.trim() !== g.name) action("admin_rename_guest", { p_id: g.id, p_name: n.trim() }, "Invité renommé.").catch(() => {});
+          } }),
+          el("button", { type: "button", class: "petit danger", text: "Supprimer", onclick: () => {
+            if (confirm("Supprimer " + g.name + " ? Son lien ne fonctionnera plus et son vote sera perdu."))
+              action("admin_delete_guest", { p_id: g.id }, g.name + " a été supprimé·e.").catch(() => {});
+          } })),
+        apportOuvert === g.id ? formApport(g) : null);
+      box.append(ligne);
+    });
+  }
+
+  function formApport(g) {
+    const id = "a-" + g.id;
+    const f = el("form", { class: "pile", novalidate: true },
+      el("div", {}, el("label", { for: id + "-food", text: "À manger" }), el("input", { type: "text", id: id + "-food", maxlength: "120", value: g.food || "" })),
+      el("fieldset", {}, el("legend", { text: "Salé ou sucré" }),
+        el("div", { class: "radios" },
+          el("label", {}, el("input", { type: "radio", name: id + "-type", value: "sale", checked: g.food_type === "sale" }), " Salé"),
+          el("label", {}, el("input", { type: "radio", name: id + "-type", value: "sucre", checked: g.food_type === "sucre" }), " Sucré"))),
+      el("div", {}, el("label", { for: id + "-drink", text: "À boire" }), el("input", { type: "text", id: id + "-drink", maxlength: "120", value: g.drink || "" })),
+      el("div", {}, el("button", { type: "submit", text: "Enregistrer pour " + g.name })));
+    f.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const food = f.querySelector("#" + CSS.escape(id + "-food")).value.trim();
+      const drink = f.querySelector("#" + CSS.escape(id + "-drink")).value.trim();
+      const type = f.querySelector('input[name="' + id + '-type"]:checked');
+      if (!food && !drink) { flash("Indique au moins un plat ou une boisson.", "erreur"); return; }
+      if (food && !type) { flash("Précise si le plat est salé ou sucré.", "erreur"); return; }
+      apportOuvert = null;
+      action("admin_set_contribution", { p_id: g.id, p_food: food, p_food_type: food ? type.value : null, p_drink: drink }, "Apport enregistré pour " + g.name + ".").catch(() => {});
+    });
+    return f;
+  }
+
+  $("f-invites").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const noms = $("noms").value.split("\n").map(s => s.trim()).filter(Boolean);
+    if (!noms.length) { flash("Écris au moins un nom.", "erreur"); return; }
+    action("admin_add_guests", { p_names: noms }, noms.length + " invité" + (noms.length > 1 ? "s ajoutés" : " ajouté") + ". Leurs liens sont en bas de la liste.")
+      .then(() => { $("noms").value = ""; }).catch(() => {});
+  });
+
+  // Ouverture automatique si la clé est mémorisée sur cet appareil
+  const memo = lire(); if (memo) ouvrir(memo);
+})();
+</script>
+</body>
+</html>
