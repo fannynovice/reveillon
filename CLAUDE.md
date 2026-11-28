@@ -43,7 +43,7 @@ invités, ni chaises vides, ni « X votes sur N invités »). Prénoms et « inv
 l'invité passe à « oui ») ; les autres n'apparaissent pas. Avatar = photo de l'invité, sinon initiales sur une couleur
 tirée du nom ; pastille or « +N » s'il vient accompagné. Taille des places calculée pour tenir sur le cercle
 (24 à 56 px ; prénoms affichés à partir de 34 px). Les nouveaux arrivants apparaissent avec une petite animation.
-L'invité est repéré par un halo or (« Vous », champ `moi` de `participants`). Sous la table, s'il vient :
+L'invité est repéré par un halo or autour de sa place, avec son prénom (champ `moi` de `participants`). Sous la table, s'il vient :
 « Ajouter / Changer ma photo », « Retirer ». La photo est recadrée en carré 240 px JPEG dans la page (≈ 5 à 25 Ko),
 enregistrée par `guest_set_photo` (data URL, 150 000 caractères max).
 
@@ -82,7 +82,7 @@ Supabase via `_require_attending`). Répondre « Je ne viens pas » efface le vo
 - Tester **en local** (mode démo, serveur local, format mobile) avant tout envoi.
 - **Ne pousser sur GitHub que sur demande explicite**, en relisant d'abord l'état du dépôt (l'organisatrice modifie
   parfois des fichiers directement sur github.com). Ne jamais envoyer `config.js`.
-- Réponses en français, ton simple.
+- Réponses en français, ton simple. Côté invités, le site **tutoie** (pages invités et messages communs) ; l'admin aussi.
 
 ## Reste à faire / points ouverts
 

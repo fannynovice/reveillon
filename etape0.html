@@ -298,9 +298,9 @@ td.vide{font-family:var(--f-plume); font-size:17px}
     <p class="fete" id="c-an-fete" hidden>Bonne année 2027 !</p>
   </div>
   <div id="etapes"></div>
-  <h1>Bienvenue !</h1>
+  <h1 id="titre">Bienvenue !</h1>
   <p class="doux" id="bonjour">Chargement…</p>
-  <p class="doux" style="font-size:14px; margin-top:-6px"><a href="index.html" id="changer">Ce n’est pas vous ? Changer de prénom</a></p>
+  <p class="doux" style="font-size:14px; margin-top:-6px"><a href="index.html" id="changer">Ce n’est pas toi ? Changer de prénom</a></p>
   <div id="msg" class="msg" hidden role="status"></div>
 
   <div id="contenu" hidden>
@@ -326,7 +326,7 @@ td.vide{font-family:var(--f-plume); font-size:17px}
       <div class="ma-photo" id="ma-photo" hidden>
         <span class="avatar" id="ma-photo-apercu" aria-hidden="true"></span>
         <div class="ma-photo-actions">
-          <p style="margin:0 0 8px" id="ma-photo-texte">Ajoutez votre photo pour qu’on vous reconnaisse à table.</p>
+          <p style="margin:0 0 8px" id="ma-photo-texte">Ajoute ta photo pour qu’on te reconnaisse à table.</p>
           <div class="ligne">
             <label class="bouton secondaire" for="photo-fichier" id="photo-bouton">Ajouter ma photo</label>
             <input type="file" id="photo-fichier" accept="image/*" hidden>
@@ -334,7 +334,7 @@ td.vide{font-family:var(--f-plume); font-size:17px}
           </div>
         </div>
       </div>
-      <p class="doux" id="pas-a-table" style="text-align:center; margin-top:12px" hidden>Répondez « Je viens » pour prendre place à table.</p>
+      <p class="doux" id="pas-a-table" style="text-align:center; margin-top:12px" hidden>Réponds « Je viens » pour prendre place à table.</p>
     </section>
 
     <section class="carte">
@@ -550,21 +550,21 @@ window.App = (() => {
   }
 
   const MESSAGES = {
-    lien_invalide: "Nous ne vous retrouvons pas dans la liste des invités. Reconnectez-vous avec votre prénom.",
-    prenom_manquant: "Écrivez votre prénom.",
+    lien_invalide: "On ne te retrouve pas dans la liste des invités. Reconnecte-toi avec ton prénom.",
+    prenom_manquant: "Écris ton prénom.",
     prenom_inconnu: "Ce prénom n’est pas encore dans la liste des invités.",
     prenom_trop_long: "Ce prénom est trop long (80 caractères au maximum).",
-    photo_invalide: "Cette photo ne peut pas être enregistrée. Essayez une autre image (JPEG ou PNG).",
+    photo_invalide: "Cette photo ne peut pas être enregistrée. Essaie une autre image (JPEG ou PNG).",
     enfants_invalide: "Le nombre d’enfants doit être entre 0 et 10.",
-    prenom_ambigu: "Plusieurs invités ont ce prénom. Écrivez votre nom complet, tel que l’organisatrice l’a inscrit (par ex. avec l’initiale du nom).",
+    prenom_ambigu: "Plusieurs invités ont ce prénom. Écris ton nom complet, tel que l’organisatrice l’a inscrit (par ex. avec l’initiale du nom).",
     vote_clos: "Le vote est clos : la date limite est passée.",
-    theme_inconnu: "Ce thème n’existe plus. Rechargez la page.",
+    theme_inconnu: "Ce thème n’existe plus. Recharge la page.",
     acces_refuse: "Clé admin incorrecte.",
-    reponse_manquante: "Indiquez si vous venez ou non.",
-    pas_inscrit: "Cette étape est réservée aux invités qui viennent. Indiquez d’abord « Je viens » sur la page d’accueil.",
-    reseau: "Connexion impossible. Vérifiez votre réseau et réessayez.",
+    reponse_manquante: "Indique si tu viens ou non.",
+    pas_inscrit: "Cette étape est réservée aux invités qui viennent. Indique d’abord « Je viens » sur la page d’accueil.",
+    reseau: "Connexion impossible. Vérifie ton réseau et réessaie.",
   };
-  const messageErreur = e => MESSAGES[e && e.message] || "Une erreur est survenue (" + (e && e.message) + "). Réessayez.";
+  const messageErreur = e => MESSAGES[e && e.message] || "Une erreur est survenue (" + (e && e.message) + "). Réessaie.";
 
   // Jeton de l'invité : dans l'adresse (etape1.html?i=XXXX, anciens liens personnels),
   // sinon celui mémorisé sur cet appareil quand l'invité s'est connecté avec son prénom (index.html).
@@ -622,7 +622,7 @@ window.App = (() => {
       if (href.startsWith("etape0")) return;
       if (!a.dataset.href) a.dataset.href = href;
       a.classList.toggle("verrou", verrou);
-      if (verrou) { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "Indiquez d’abord que vous venez"; }
+      if (verrou) { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "Indique d’abord que tu viens"; }
       else { a.setAttribute("href", a.dataset.href); a.removeAttribute("aria-disabled"); a.removeAttribute("title"); }
     });
   }
@@ -649,7 +649,7 @@ window.App = (() => {
   const q = "?i=" + encodeURIComponent(jeton);
   // Retour depuis l'étape 1 après un vote : on confirme, puis on nettoie l'adresse
   if (new URLSearchParams(location.search).get("vote") === "ok") {
-    message($("msg"), "Merci ! Votre vote pour le thème est enregistré.", "ok");
+    message($("msg"), "Merci ! Ton vote pour le thème est enregistré.", "ok");
     try { history.replaceState(null, "", "etape0.html" + q); } catch (e) {}
   }
   const MINUIT = new Date(2027, 0, 1, 0, 0, 0).getTime();
@@ -692,7 +692,7 @@ window.App = (() => {
     const plateau = el("div", { class: "plateau" });
     plateau.innerHTML = COUPES;   // dessin fixe, aucun texte d'invité
     plateau.append(el("em", { text: "31 · 12" }), el("b", { text: String(n) }),
-      el("span", { text: n === 0 ? "Soyez le premier à accepter !" : n > 1 ? "invités ont accepté" : "invité a accepté" }));
+      el("span", { text: n === 0 ? "Sois le premier à accepter !" : n > 1 ? "invités ont accepté" : "invité a accepté" }));
     box.append(el("div", { class: "confettis" }), el("div", { class: "nappe" }, el("div", { class: "dentelle" }), plateau));
     // Guirlande lumineuse entre la nappe et les invités
     for (let i = 0; i < 28; i++) {
@@ -717,10 +717,10 @@ window.App = (() => {
       const plus = (p.plus_adulte ? 1 : 0) + (p.enfants || 0);
       const av = avatar(p); av.style.position = "relative";
       box.append(el("div", { class: "place" + (p.moi ? " moi" : "") + (nouveau ? " arrive" : ""),
-          title: p.name + (p.moi ? " (vous)" : "") + (texteAccomp(p) ? ", " + texteAccomp(p) : ""),
+          title: p.name + (p.moi ? " (toi)" : "") + (texteAccomp(p) ? ", " + texteAccomp(p) : ""),
           style: style + (nouveau && premierRendu ? "; animation-delay:" + (i * 0.08).toFixed(2) + "s" : "") },
         el("span", { style: "position:relative; display:inline-flex" }, av, plus ? el("span", { class: "plus", text: "+" + plus }) : null),
-        avecNom ? el("small", { text: p.moi ? "Vous" : prenom }) : null));
+        avecNom ? el("small", { text: prenom }) : null));
     });
     // Largeur disponible pour un prénom : l'écart entre deux places voisines (sans déborder sur la voisine)
     // = distance en ligne droite entre deux centres de places (corde), moins une marge
@@ -740,7 +740,7 @@ window.App = (() => {
       const ap = $("ma-photo-apercu"), av = avatar(moi);
       ap.replaceChildren(...av.childNodes); ap.style.background = av.style.background;
       $("photo-bouton").textContent = moi.photo ? "Changer ma photo" : "Ajouter ma photo";
-      $("ma-photo-texte").textContent = moi.photo ? "Votre photo est à table." : "Ajoutez votre photo pour qu’on vous reconnaisse à table.";
+      $("ma-photo-texte").textContent = moi.photo ? "Ta photo est à table." : "Ajoute ta photo pour qu’on te reconnaisse à table.";
       $("photo-retirer").hidden = !moi.photo;
     }
   }
@@ -793,8 +793,8 @@ window.App = (() => {
     if (!f) return;
     let photo;
     try { photo = await photoCarree(f); }
-    catch (e) { message($("msg"), "Cette image ne peut pas être lue. Essayez une photo JPEG ou PNG.", "erreur"); return; }
-    envoyerPhoto(photo, "Votre photo est à table !");
+    catch (e) { message($("msg"), "Cette image ne peut pas être lue. Essaie une photo JPEG ou PNG.", "erreur"); return; }
+    envoyerPhoto(photo, "Ta photo est à table !");
   });
   $("photo-retirer").addEventListener("click", () => envoyerPhoto(null, "Photo retirée."));
 
@@ -803,11 +803,11 @@ window.App = (() => {
     const g = etat.guest;
     if (v === g.attending) return;
     if (v === "non" && (g.theme_id || g.answered)
-        && !confirm("Si vous ne venez pas, votre vote et ce que vous aviez prévu d’apporter seront effacés. Continuer ?")) return;
+        && !confirm("Si tu ne viens pas, ton vote et ce que tu avais prévu d’apporter seront effacés. Continuer ?")) return;
     envoi = true; rendre();
     try {
       await rpc("guest_set_attending", { p_token: jeton, p_attending: v });
-      message($("msg"), v === "oui" ? "Super, on vous attend ! Le vote et l’étape 2 sont maintenant ouverts." : "C’est noté. Vous allez nous manquer !", "ok");
+      message($("msg"), v === "oui" ? "Super, on t’attend ! Le vote et l’étape 2 sont maintenant ouverts." : "C’est noté. Tu vas nous manquer !", "ok");
       await charger();
     } catch (e) {
       message($("msg"), messageErreur(e), "erreur");
@@ -821,7 +821,7 @@ window.App = (() => {
     try {
       await rpc("guest_set_accomp", { p_token: jeton, p_adulte: adulte, p_enfants: enfants });
       const t = texteAccomp({ plus_adulte: adulte, enfants });
-      message($("msg"), t ? "C’est noté : vous venez " + t + "." : "C’est noté : vous venez seul·e.", "ok");
+      message($("msg"), t ? "C’est noté : tu viens " + t + "." : "C’est noté : tu viens seul·e.", "ok");
       await charger();
     } catch (e) { message($("msg"), messageErreur(e), "erreur"); }
     envoi = false; if (etat) rendre();
@@ -829,7 +829,7 @@ window.App = (() => {
   function blocAccomp(guest) {
     const adulte = !!guest.plus_adulte, enfants = guest.enfants || 0;
     return el("div", { class: "accomp" },
-      el("p", { style: "margin:0 0 10px", text: "Vous venez accompagné·e ?" }),
+      el("p", { style: "margin:0 0 10px", text: "Tu viens accompagné·e ?" }),
       el("label", { style: "display:flex; gap:10px; align-items:center; text-transform:none; letter-spacing:0; font-size:16px; color:var(--creme); margin:0 0 12px; cursor:pointer" },
         el("input", { type: "checkbox", checked: adulte, disabled: envoi, style: "width:22px; height:22px",
           onchange: ev => enregistrerAccomp(ev.target.checked, enfants) }),
@@ -860,14 +860,17 @@ window.App = (() => {
     const ouvert = voteOuvert(deadline);
     afficheOuvert = ouvert;
     $("contenu").hidden = false;
-    $("bonjour").textContent = "Bonjour " + guest.name + " ! Bienvenue au réveillon du 31 décembre.";
+    // Titre « Bienvenue Ando ! » (prénom seul ; nom entier pour un couple « Jo et Sam ») et phrase d'accueil
+    const nomComplet = guest.name.trim().replace(/\s+/g, " ");
+    $("titre").textContent = "Bienvenue " + (/\s(et|&)\s/i.test(nomComplet) ? nomComplet : nomComplet.split(" ")[0]) + " !";
+    $("bonjour").textContent = "C’est ici qu’on prépare ensemble le réveillon : dis-nous si tu viens, vote pour le thème de la soirée et indique ce que tu apportes. On s’occupe du reste !";
 
     // --- Réponse à l'invitation, puis action prioritaire
     const vient = guest.attending;
     verrouillerEtapes(vient !== "oui");
     const act = $("action"); act.textContent = "";
     act.classList.toggle("prioritaire", !vient || (vient === "oui" && !ouvert));
-    const choix = el("div", { class: "ligne reponse", role: "group", "aria-label": "Votre réponse à l’invitation" },
+    const choix = el("div", { class: "ligne reponse", role: "group", "aria-label": "Ta réponse à l’invitation" },
       el("button", { type: "button", class: vient === "oui" ? "" : "secondaire", "aria-pressed": vient === "oui" ? "true" : "false",
         disabled: envoi, text: vient === "oui" ? "✓ Je viens" : "Je viens", onclick: () => repondre("oui") }),
       el("button", { type: "button", class: "danger", "aria-pressed": vient === "non" ? "true" : "false",
@@ -875,29 +878,29 @@ window.App = (() => {
 
     if (!vient) {
       act.append(
-        el("h2", { text: "Serez-vous des nôtres le 31 décembre ?" }),
-        el("p", { text: "Répondez d’abord : le vote du thème et l’étape « Ce que j’apporte » s’ouvrent dès que vous indiquez que vous venez." }),
+        el("h2", { text: "Seras-tu des nôtres le 31 décembre ?" }),
+        el("p", { text: "Réponds d’abord : le vote du thème et l’étape « Ce que j’apporte » s’ouvrent dès que tu indiques que tu viens." }),
         choix);
     } else if (vient === "non") {
       act.append(
-        el("h2", { text: "Vous ne venez pas cette fois" }),
-        el("p", { text: "Dommage ! Si vos plans changent, cliquez sur « Je viens »." }),
+        el("h2", { text: "Tu ne viens pas cette fois" }),
+        el("p", { text: "Dommage ! Si tes plans changent, clique sur « Je viens »." }),
         choix);
     } else {
       const lienApport = guest.answered ? "Modifier ce que j’apporte" : "Dire ce que j’apporte";
-      act.append(el("p", { class: "doux", style: "margin-bottom:6px", text: "Votre réponse" }), choix, blocAccomp(guest),
+      act.append(el("p", { class: "doux", style: "margin-bottom:6px", text: "Ta réponse" }), choix, blocAccomp(guest),
         el("hr", { style: "border:0; border-top:1px solid var(--ligne); margin:16px 0" }));
       if (ouvert) {
         act.append(
-          el("h2", { text: guest.theme_id ? "Votre vote est enregistré" : "Prochaine étape : votez pour le thème" }),
-          el("p", { text: guest.theme_id ? "Vous pouvez changer d’avis jusqu’à la fin du vote." : "Le thème gagnant deviendra le dress code de la soirée." }),
+          el("h2", { text: guest.theme_id ? "Ton vote est enregistré" : "Prochaine étape : vote pour le thème" }),
+          el("p", { text: guest.theme_id ? "Tu peux changer d’avis jusqu’à la fin du vote." : "Le thème gagnant deviendra le dress code de la soirée." }),
           el("div", { class: "ligne" },
             el("a", { class: "bouton", href: "etape1.html" + q, text: guest.theme_id ? "Modifier mon vote" : "Voter pour le thème" }),
             el("a", { class: "bouton secondaire", href: "etape2.html" + q, text: lienApport })));
       } else {
         act.append(
-          el("h2", { text: guest.answered ? "Merci, c’est noté !" : "Le thème est choisi : à vous de jouer" }),
-          el("p", { text: guest.answered ? "Vous pouvez encore modifier ce que vous apportez." : "Dites-nous ce que vous apportez à manger et à boire." }),
+          el("h2", { text: guest.answered ? "Merci, c’est noté !" : "Le thème est choisi : à toi de jouer" }),
+          el("p", { text: guest.answered ? "Tu peux encore modifier ce que tu apportes." : "Dis-nous ce que tu apportes à manger et à boire." }),
           el("a", { class: "bouton grand", href: "etape2.html" + q, text: lienApport + " →" }));
       }
     }

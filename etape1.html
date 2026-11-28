@@ -434,21 +434,21 @@ window.App = (() => {
   }
 
   const MESSAGES = {
-    lien_invalide: "Nous ne vous retrouvons pas dans la liste des invités. Reconnectez-vous avec votre prénom.",
-    prenom_manquant: "Écrivez votre prénom.",
+    lien_invalide: "On ne te retrouve pas dans la liste des invités. Reconnecte-toi avec ton prénom.",
+    prenom_manquant: "Écris ton prénom.",
     prenom_inconnu: "Ce prénom n’est pas encore dans la liste des invités.",
     prenom_trop_long: "Ce prénom est trop long (80 caractères au maximum).",
-    photo_invalide: "Cette photo ne peut pas être enregistrée. Essayez une autre image (JPEG ou PNG).",
+    photo_invalide: "Cette photo ne peut pas être enregistrée. Essaie une autre image (JPEG ou PNG).",
     enfants_invalide: "Le nombre d’enfants doit être entre 0 et 10.",
-    prenom_ambigu: "Plusieurs invités ont ce prénom. Écrivez votre nom complet, tel que l’organisatrice l’a inscrit (par ex. avec l’initiale du nom).",
+    prenom_ambigu: "Plusieurs invités ont ce prénom. Écris ton nom complet, tel que l’organisatrice l’a inscrit (par ex. avec l’initiale du nom).",
     vote_clos: "Le vote est clos : la date limite est passée.",
-    theme_inconnu: "Ce thème n’existe plus. Rechargez la page.",
+    theme_inconnu: "Ce thème n’existe plus. Recharge la page.",
     acces_refuse: "Clé admin incorrecte.",
-    reponse_manquante: "Indiquez si vous venez ou non.",
-    pas_inscrit: "Cette étape est réservée aux invités qui viennent. Indiquez d’abord « Je viens » sur la page d’accueil.",
-    reseau: "Connexion impossible. Vérifiez votre réseau et réessayez.",
+    reponse_manquante: "Indique si tu viens ou non.",
+    pas_inscrit: "Cette étape est réservée aux invités qui viennent. Indique d’abord « Je viens » sur la page d’accueil.",
+    reseau: "Connexion impossible. Vérifie ton réseau et réessaie.",
   };
-  const messageErreur = e => MESSAGES[e && e.message] || "Une erreur est survenue (" + (e && e.message) + "). Réessayez.";
+  const messageErreur = e => MESSAGES[e && e.message] || "Une erreur est survenue (" + (e && e.message) + "). Réessaie.";
 
   // Jeton de l'invité : dans l'adresse (etape1.html?i=XXXX, anciens liens personnels),
   // sinon celui mémorisé sur cet appareil quand l'invité s'est connecté avec son prénom (index.html).
@@ -506,7 +506,7 @@ window.App = (() => {
       if (href.startsWith("etape0")) return;
       if (!a.dataset.href) a.dataset.href = href;
       a.classList.toggle("verrou", verrou);
-      if (verrou) { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "Indiquez d’abord que vous venez"; }
+      if (verrou) { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "Indique d’abord que tu viens"; }
       else { a.setAttribute("href", a.dataset.href); a.removeAttribute("aria-disabled"); a.removeAttribute("title"); }
     });
   }
@@ -540,7 +540,7 @@ window.App = (() => {
       verrouillerEtapes(reponse.guest.attending !== "oui");
       if (reponse.guest.attending !== "oui") {
         etat = null;
-        $("bonjour").textContent = reponse.guest.name + ", le vote s’ouvre quand vous avez indiqué « Je viens » sur la page d’accueil.";
+        $("bonjour").textContent = reponse.guest.name + ", le vote s’ouvre quand tu as indiqué « Je viens » sur la page d’accueil.";
         $("echeance").textContent = ""; $("themes").textContent = ""; $("suite").hidden = true;
         $("bloque").hidden = false;
         return;
@@ -563,7 +563,7 @@ window.App = (() => {
     const voirResultats = aVote || !ouvert;
 
     $("bonjour").textContent = "Bonjour " + guest.name + " ! " + (ouvert
-      ? "Choisissez le thème de la soirée. Un seul vote, modifiable tant que le vote est ouvert."
+      ? "Choisis le thème de la soirée. Un seul vote, modifiable tant que le vote est ouvert."
       : "Le vote est terminé : voici le résultat.");
     $("echeance").textContent = !deadline ? "Pas encore de date limite fixée."
       : ouvert ? "Vote ouvert jusqu’au " + dateLisible(deadline) + "."
@@ -573,7 +573,7 @@ window.App = (() => {
     tic();
 
     const box = $("themes"); box.textContent = "";
-    if (!themes.length) { box.append(el("p", { class: "carte", text: "Les thèmes ne sont pas encore définis. Revenez un peu plus tard." })); return; }
+    if (!themes.length) { box.append(el("p", { class: "carte", text: "Les thèmes ne sont pas encore définis. Reviens un peu plus tard." })); return; }
 
     themes.forEach(t => {
       const choisi = guest.theme_id === t.id;
@@ -589,7 +589,7 @@ window.App = (() => {
             el("span", { class: "doux", text: t.votes + " vote" + (t.votes > 1 ? "s" : "") + (pct ? " · " + pct + " %" : "") }),
             !ouvert && t.votes === max && max > 0 ? el("span", { class: "badge ok", text: " Thème retenu" }) : null) : null,
           ouvert ? el("div", { class: "ligne", style: "margin-top:8px" },
-            choisi ? el("span", { class: "badge", text: "Votre vote" })
+            choisi ? el("span", { class: "badge", text: "Ton vote" })
                    : el("button", { type: "button", class: "petit" + (aVote ? " secondaire" : ""), disabled: envoi,
                         text: aVote ? "Changer pour ce thème" : "Voter pour ce thème", onclick: () => voter(t) })) : null)));
     });

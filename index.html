@@ -264,21 +264,21 @@ window.App = (() => {
   }
 
   const MESSAGES = {
-    lien_invalide: "Nous ne vous retrouvons pas dans la liste des invités. Reconnectez-vous avec votre prénom.",
-    prenom_manquant: "Écrivez votre prénom.",
+    lien_invalide: "On ne te retrouve pas dans la liste des invités. Reconnecte-toi avec ton prénom.",
+    prenom_manquant: "Écris ton prénom.",
     prenom_inconnu: "Ce prénom n’est pas encore dans la liste des invités.",
     prenom_trop_long: "Ce prénom est trop long (80 caractères au maximum).",
-    photo_invalide: "Cette photo ne peut pas être enregistrée. Essayez une autre image (JPEG ou PNG).",
+    photo_invalide: "Cette photo ne peut pas être enregistrée. Essaie une autre image (JPEG ou PNG).",
     enfants_invalide: "Le nombre d’enfants doit être entre 0 et 10.",
-    prenom_ambigu: "Plusieurs invités ont ce prénom. Écrivez votre nom complet, tel que l’organisatrice l’a inscrit (par ex. avec l’initiale du nom).",
+    prenom_ambigu: "Plusieurs invités ont ce prénom. Écris ton nom complet, tel que l’organisatrice l’a inscrit (par ex. avec l’initiale du nom).",
     vote_clos: "Le vote est clos : la date limite est passée.",
-    theme_inconnu: "Ce thème n’existe plus. Rechargez la page.",
+    theme_inconnu: "Ce thème n’existe plus. Recharge la page.",
     acces_refuse: "Clé admin incorrecte.",
-    reponse_manquante: "Indiquez si vous venez ou non.",
-    pas_inscrit: "Cette étape est réservée aux invités qui viennent. Indiquez d’abord « Je viens » sur la page d’accueil.",
-    reseau: "Connexion impossible. Vérifiez votre réseau et réessayez.",
+    reponse_manquante: "Indique si tu viens ou non.",
+    pas_inscrit: "Cette étape est réservée aux invités qui viennent. Indique d’abord « Je viens » sur la page d’accueil.",
+    reseau: "Connexion impossible. Vérifie ton réseau et réessaie.",
   };
-  const messageErreur = e => MESSAGES[e && e.message] || "Une erreur est survenue (" + (e && e.message) + "). Réessayez.";
+  const messageErreur = e => MESSAGES[e && e.message] || "Une erreur est survenue (" + (e && e.message) + "). Réessaie.";
 
   // Jeton de l'invité : dans l'adresse (etape1.html?i=XXXX, anciens liens personnels),
   // sinon celui mémorisé sur cet appareil quand l'invité s'est connecté avec son prénom (index.html).
@@ -336,7 +336,7 @@ window.App = (() => {
       if (href.startsWith("etape0")) return;
       if (!a.dataset.href) a.dataset.href = href;
       a.classList.toggle("verrou", verrou);
-      if (verrou) { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "Indiquez d’abord que vous venez"; }
+      if (verrou) { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "Indique d’abord que tu viens"; }
       else { a.setAttribute("href", a.dataset.href); a.removeAttribute("aria-disabled"); a.removeAttribute("title"); }
     });
   }
