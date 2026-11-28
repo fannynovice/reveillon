@@ -47,6 +47,9 @@ update public.guests set attending = 'oui' where attending is null and contribut
 -- La table du Récap : photo de l'invité (petite image compressée, data URL) et ordre d'arrivée à table
 alter table public.guests add column if not exists photo text check (photo is null or char_length(photo) <= 150000);
 alter table public.guests add column if not exists attending_at timestamptz;
+-- Accompagnants : un adulte (oui / non) et un nombre d'enfants (0 à 10), seulement pour ceux qui viennent
+alter table public.guests add column if not exists plus_adulte boolean not null default false;
+alter table public.guests add column if not exists enfants int not null default 0 check (enfants between 0 and 10);
 update public.guests set attending_at = coalesce(contribution_at, created_at) where attending = 'oui' and attending_at is null;
 
 alter table public.settings enable row level security;
@@ -85,7 +88,7 @@ returns json language sql stable security definer set search_path = public as $$
   select coalesce(json_agg(json_build_object(
            'name', name, 'food', food, 'food_type', food_type, 'drink', drink,
            'attending', attending, 'answered', contribution_at is not null,
-           'photo', photo, 'attending_at', attending_at, 'moi', p_token is not null and token = p_token)
+           'photo', photo, 'attending_at', attending_at, 'plus_adulte', plus_adulte, 'enfants', enfants, 'moi', p_token is not null and token = p_token)
          order by lower(name)), '[]'::json)
   from guests;
 $$;
@@ -102,7 +105,8 @@ begin
   return json_build_object(
     'guest', json_build_object('name', g.name, 'theme_id', g.theme_id,
                                'food', g.food, 'food_type', g.food_type, 'drink', g.drink,
-                               'attending', g.attending, 'answered', g.contribution_at is not null),
+                               'attending', g.attending, 'answered', g.contribution_at is not null,
+                               'plus_adulte', g.plus_adulte, 'enfants', g.enfants),
     'deadline', (select vote_deadline from settings where id = 1),
     'themes', public._themes_json());
 end $$;
@@ -172,7 +176,9 @@ begin
     food_type = case when p_attending = 'oui' then food_type end,
     drink     = case when p_attending = 'oui' then drink end,
     contribution_at = case when p_attending = 'oui' then contribution_at end,
-    contribution_by = case when p_attending = 'oui' then contribution_by end
+    contribution_by = case when p_attending = 'oui' then contribution_by end,
+    plus_adulte = case when p_attending = 'oui' then plus_adulte else false end,
+    enfants     = case when p_attending = 'oui' then enfants else 0 end
   where token = p_token;
   if not found then raise exception 'lien_invalide'; end if;
 end $$;
@@ -226,6 +232,15 @@ begin
   if not found then raise exception 'lien_invalide'; end if;
 end $$;
 
+-- Accompagnants de l'invité (seulement s'il a répondu « Je viens ») : un adulte ou non, 0 à 10 enfants
+create or replace function public.guest_set_accomp(p_token text, p_adulte boolean, p_enfants int)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform public._require_attending(p_token);
+  if p_enfants is null or p_enfants < 0 or p_enfants > 10 then raise exception 'enfants_invalide'; end if;
+  update guests set plus_adulte = coalesce(p_adulte, false), enfants = p_enfants where token = p_token;
+end $$;
+
 -- ---------------------------------------------------------------------
 --  Côté admin (clé admin)
 -- ---------------------------------------------------------------------
@@ -242,8 +257,17 @@ begin
                  'attending', g.attending,
                  'food', g.food, 'food_type', g.food_type, 'drink', g.drink,
                  'contribution_at', g.contribution_at, 'contribution_by', g.contribution_by,
-                 'self_registered', g.self_registered)
+                 'self_registered', g.self_registered, 'plus_adulte', g.plus_adulte, 'enfants', g.enfants)
                order by g.created_at), '[]'::json) from guests g));
+end $$;
+
+-- L'admin indique les accompagnants d'un invité qui vient (« Saisir sa réponse »)
+create or replace function public.admin_set_accomp(p_key text, p_id uuid, p_adulte boolean, p_enfants int)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform public._require_admin(p_key);
+  if p_enfants is null or p_enfants < 0 or p_enfants > 10 then raise exception 'enfants_invalide'; end if;
+  update guests set plus_adulte = coalesce(p_adulte, false), enfants = p_enfants where id = p_id and attending = 'oui';
 end $$;
 
 create or replace function public.admin_set_deadline(p_key text, p_deadline timestamptz)
@@ -321,7 +345,9 @@ begin
     food      = case when p_attending = 'oui' then nullif(btrim(p_food), '') end,
     food_type = case when p_attending = 'oui' and nullif(btrim(p_food), '') is not null then p_food_type end,
     drink     = case when p_attending = 'oui' then nullif(btrim(p_drink), '') end,
-    contribution_at = now(), contribution_by = 'admin'
+    contribution_at = now(), contribution_by = 'admin',
+    plus_adulte = case when p_attending = 'oui' then plus_adulte else false end,
+    enfants     = case when p_attending = 'oui' then enfants else 0 end
   where id = p_id;
 end $$;
 
@@ -334,6 +360,7 @@ revoke all on function public._is_admin(text), public._require_admin(text), publ
 revoke all on function
   public.guest_login(text, boolean),
   public.guest_get(text), public.guest_vote(text, uuid), public.guest_set_photo(text, text),
+  public.guest_set_accomp(text, boolean, int), public.admin_set_accomp(text, uuid, boolean, int),
   public.guest_save_contribution(text, text, text, text), public.guest_set_attending(text, text),
   public.participants(text, text),
   public.admin_state(text), public.admin_set_deadline(text, timestamptz),
@@ -346,6 +373,7 @@ from public;
 grant execute on function
   public.guest_login(text, boolean),
   public.guest_get(text), public.guest_vote(text, uuid), public.guest_set_photo(text, text),
+  public.guest_set_accomp(text, boolean, int), public.admin_set_accomp(text, uuid, boolean, int),
   public.guest_save_contribution(text, text, text, text), public.guest_set_attending(text, text),
   public.participants(text, text),
   public.admin_state(text), public.admin_set_deadline(text, timestamptz),

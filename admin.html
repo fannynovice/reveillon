@@ -218,14 +218,16 @@ window.Mock = (() => {
     .map(t => ({ ...t, votes: db.guests.filter(g => g.theme_id === t.id).length }));
   const participantsJson = (db, moi) => db.guests.slice().sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
     .map(g => ({ name: g.name, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at,
-                 photo: g.photo || null, attending_at: g.attending_at || null, moi: !!moi && g.token === moi }));
+                 photo: g.photo || null, attending_at: g.attending_at || null, plus_adulte: !!g.plus_adulte, enfants: g.enfants || 0,
+                 moi: !!moi && g.token === moi }));
   // Comme en SQL : l'heure d'arrivée à table est gardée tant que l'invité reste « oui »
   const arrivee = (g, rep) => rep === "oui" ? (g.attending === "oui" && g.attending_at) || maintenant() : null;
 
   const fns = {
     guest_get(db, a) {
       const g = invite(db, a.p_token);
-      return { guest: { name: g.name, theme_id: g.theme_id, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at },
+      return { guest: { name: g.name, theme_id: g.theme_id, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at,
+                        plus_adulte: !!g.plus_adulte, enfants: g.enfants || 0 },
                deadline: db.settings.vote_deadline, themes: themesJson(db) };
     },
     guest_login(db, a) {
@@ -265,7 +267,8 @@ window.Mock = (() => {
       const g = invite(db, a.p_token);
       g.attending_at = arrivee(g, a.p_attending);
       g.attending = a.p_attending;
-      if (a.p_attending === "non") Object.assign(g, { theme_id: null, voted_at: null, food: null, food_type: null, drink: null, contribution_at: null, contribution_by: null });
+      if (a.p_attending === "non") Object.assign(g, { theme_id: null, voted_at: null, food: null, food_type: null, drink: null, contribution_at: null, contribution_by: null,
+        plus_adulte: false, enfants: 0 });
     },
     participants(db, a) {
       if (!(db.guests.some(g => g.token === a.p_token) || a.p_key === db.settings.admin_key)) echec("lien_invalide");
@@ -275,6 +278,20 @@ window.Mock = (() => {
       const p = a.p_photo || null;
       if (p && (!/^data:image\/(jpeg|png|webp);base64,/.test(p) || p.length > 150000)) echec("photo_invalide");
       invite(db, a.p_token).photo = p;
+    },
+    guest_set_accomp(db, a) {
+      const g = invite(db, a.p_token);
+      if (g.attending !== "oui") echec("pas_inscrit");
+      const e = a.p_enfants;
+      if (!Number.isInteger(e) || e < 0 || e > 10) echec("enfants_invalide");
+      g.plus_adulte = !!a.p_adulte; g.enfants = e;
+    },
+    admin_set_accomp(db, a) {
+      admin(db, a.p_key);
+      const e = a.p_enfants;
+      if (!Number.isInteger(e) || e < 0 || e > 10) echec("enfants_invalide");
+      const g = db.guests.find(x => x.id === a.p_id);
+      if (g && g.attending === "oui") { g.plus_adulte = !!a.p_adulte; g.enfants = e; }
     },
     admin_state(db, a) {
       admin(db, a.p_key);
@@ -313,7 +330,7 @@ window.Mock = (() => {
       if (g) {
         g.attending_at = arrivee(g, a.p_attending);
         Object.assign(g, reponse(a), { contribution_at: maintenant(), contribution_by: "admin" });
-        if (a.p_attending === "non") { g.theme_id = null; g.voted_at = null; }
+        if (a.p_attending === "non") Object.assign(g, { theme_id: null, voted_at: null, plus_adulte: false, enfants: 0 });
       }
     },
   };
@@ -367,6 +384,7 @@ window.App = (() => {
     prenom_inconnu: "Ce prénom n’est pas encore dans la liste des invités.",
     prenom_trop_long: "Ce prénom est trop long (80 caractères au maximum).",
     photo_invalide: "Cette photo ne peut pas être enregistrée. Essayez une autre image (JPEG ou PNG).",
+    enfants_invalide: "Le nombre d’enfants doit être entre 0 et 10.",
     prenom_ambigu: "Plusieurs invités ont ce prénom. Écrivez votre nom complet, tel que l’organisatrice l’a inscrit (par ex. avec l’initiale du nom).",
     vote_clos: "Le vote est clos : la date limite est passée.",
     theme_inconnu: "Ce thème n’existe plus. Rechargez la page.",
@@ -495,6 +513,13 @@ window.App = (() => {
     const oui = guests.filter(g => g.attending === "oui").length, non = guests.filter(g => g.attending === "non").length;
     $("resume").textContent = guests.length + " invités · " + oui + (oui > 1 ? " viennent · " : " vient · ") + non + (non > 1 ? " ne viennent pas · " : " ne vient pas · ")
       + (guests.length - oui - non) + " sans réponse · " + votants + " votes";
+    // Total des personnes attendues : invités qui viennent + leurs accompagnants
+    const venus = guests.filter(g => g.attending === "oui");
+    const adultesPlus = venus.filter(g => g.plus_adulte).length, enfants = venus.reduce((s, g) => s + (g.enfants || 0), 0);
+    const total = venus.length + adultesPlus + enfants;
+    $("resume").textContent += " · " + total + " personne" + (total > 1 ? "s" : "") + " attendue" + (total > 1 ? "s" : "")
+      + (adultesPlus || enfants ? " (dont " + [adultesPlus ? adultesPlus + " accompagnant" + (adultesPlus > 1 ? "s" : "") + " adulte" + (adultesPlus > 1 ? "s" : "") : null,
+          enfants ? enfants + " enfant" + (enfants > 1 ? "s" : "") : null].filter(Boolean).join(" et ") + ")" : "");
     rendreDeadline(deadline); rendreThemes(themes); rendreInvites(guests, themes);
   }
 
@@ -637,7 +662,9 @@ window.App = (() => {
           g.attending === "oui" ? el("span", { class: "badge ok", text: "Vient" + parToi })
             : g.attending === "non" ? el("span", { class: "badge", style: "background:var(--erreur-fond);color:var(--erreur)", text: "Ne vient pas" + parToi })
             : el("span", { class: "badge gris", text: "Pas de réponse" }),
-          g.theme_id ? el("span", { class: "badge ok", text: "A voté : " + (nomTheme(g.theme_id) || "?") }) : el("span", { class: "badge gris", text: "Pas voté" })),
+          g.theme_id ? el("span", { class: "badge ok", text: "A voté : " + (nomTheme(g.theme_id) || "?") }) : el("span", { class: "badge gris", text: "Pas voté" }),
+          g.attending === "oui" && (g.plus_adulte || g.enfants) ? el("span", { class: "badge", text: "+ " + [g.plus_adulte ? "1 adulte" : null,
+            g.enfants ? g.enfants + " enfant" + (g.enfants > 1 ? "s" : "") : null].filter(Boolean).join(" · ") }) : null),
         apport ? el("p", { class: "doux", style: "margin:4px 0 0", text: "Apporte : " + apport }) : null,
         prenomEnDouble(g, guests) ? el("p", { style: "margin:4px 0 0; color:var(--erreur); font-size:14px", text: "⚠ " + prenomEnDouble(g, guests) + "." }) : null,
         el("p", { class: "lien", style: "margin:4px 0 0", text: lienDe(g) }),
@@ -674,6 +701,11 @@ window.App = (() => {
           el("label", {}, el("input", { type: "radio", name: id + "-type", value: "sale", checked: g.food_type === "sale" }), " Salé"),
           el("label", {}, el("input", { type: "radio", name: id + "-type", value: "sucre", checked: g.food_type === "sucre" }), " Sucré"))),
       el("div", {}, el("label", { for: id + "-drink", text: "À boire" }), el("input", { type: "text", id: id + "-drink", maxlength: "120", value: g.drink || "" })),
+      el("fieldset", {}, el("legend", { text: "Accompagné·e de (si vient)" }),
+        el("div", { class: "radios" },
+          el("label", {}, el("input", { type: "checkbox", id: id + "-adulte", checked: !!g.plus_adulte }), " Un adulte"),
+          el("label", {}, "Enfants ", el("input", { type: "number", id: id + "-enfants", min: "0", max: "10", step: "1", value: String(g.enfants || 0),
+            style: "width:70px; margin-left:6px" })))),
       el("div", {}, el("button", { type: "submit", text: "Enregistrer pour " + g.name })));
     f.addEventListener("submit", ev => {
       ev.preventDefault();
@@ -684,10 +716,15 @@ window.App = (() => {
       if (!vient) { flash("Indique si " + g.name + " vient ou non.", "erreur"); return; }
       if (vient === "oui" && !food && !drink) { flash("Indique au moins un plat ou une boisson.", "erreur"); return; }
       if (vient === "oui" && food && !type) { flash("Précise si le plat est salé ou sucré.", "erreur"); return; }
+      const adulte = f.querySelector("#" + CSS.escape(id + "-adulte")).checked;
+      const enfants = Number(f.querySelector("#" + CSS.escape(id + "-enfants")).value || 0);
+      if (vient === "oui" && (!Number.isInteger(enfants) || enfants < 0 || enfants > 10)) { flash("Le nombre d’enfants doit être entre 0 et 10.", "erreur"); return; }
       apportOuvert = null;
+      const ok = "Réponse enregistrée pour " + g.name + ".";
       action("admin_set_contribution", { p_id: g.id, p_attending: vient, p_food: vient === "oui" ? food : "",
-        p_food_type: vient === "oui" && food ? type.value : null, p_drink: vient === "oui" ? drink : "" },
-        "Réponse enregistrée pour " + g.name + ".").catch(() => {});
+        p_food_type: vient === "oui" && food ? type.value : null, p_drink: vient === "oui" ? drink : "" }, vient === "oui" ? null : ok)
+        .then(() => vient === "oui" ? action("admin_set_accomp", { p_id: g.id, p_adulte: adulte, p_enfants: enfants }, ok) : null)
+        .catch(() => {});
     });
     return f;
   }

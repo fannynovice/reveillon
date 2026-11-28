@@ -51,7 +51,7 @@ button:disabled{opacity:.55; cursor:not-allowed}
 </head>
 <body>
 <main>
-  <p class="kicker">Grand Hôtel des Neiges</p>
+  <p class="kicker">Réveillon 2027</p>
   <h1>Réveillon du 31 décembre</h1>
   <form class="carte" id="connexion" novalidate>
     <p>Bienvenue ! Entre ton prénom pour accéder à la soirée.</p>
@@ -103,14 +103,16 @@ window.Mock = (() => {
     .map(t => ({ ...t, votes: db.guests.filter(g => g.theme_id === t.id).length }));
   const participantsJson = (db, moi) => db.guests.slice().sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
     .map(g => ({ name: g.name, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at,
-                 photo: g.photo || null, attending_at: g.attending_at || null, moi: !!moi && g.token === moi }));
+                 photo: g.photo || null, attending_at: g.attending_at || null, plus_adulte: !!g.plus_adulte, enfants: g.enfants || 0,
+                 moi: !!moi && g.token === moi }));
   // Comme en SQL : l'heure d'arrivée à table est gardée tant que l'invité reste « oui »
   const arrivee = (g, rep) => rep === "oui" ? (g.attending === "oui" && g.attending_at) || maintenant() : null;
 
   const fns = {
     guest_get(db, a) {
       const g = invite(db, a.p_token);
-      return { guest: { name: g.name, theme_id: g.theme_id, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at },
+      return { guest: { name: g.name, theme_id: g.theme_id, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at,
+                        plus_adulte: !!g.plus_adulte, enfants: g.enfants || 0 },
                deadline: db.settings.vote_deadline, themes: themesJson(db) };
     },
     guest_login(db, a) {
@@ -150,7 +152,8 @@ window.Mock = (() => {
       const g = invite(db, a.p_token);
       g.attending_at = arrivee(g, a.p_attending);
       g.attending = a.p_attending;
-      if (a.p_attending === "non") Object.assign(g, { theme_id: null, voted_at: null, food: null, food_type: null, drink: null, contribution_at: null, contribution_by: null });
+      if (a.p_attending === "non") Object.assign(g, { theme_id: null, voted_at: null, food: null, food_type: null, drink: null, contribution_at: null, contribution_by: null,
+        plus_adulte: false, enfants: 0 });
     },
     participants(db, a) {
       if (!(db.guests.some(g => g.token === a.p_token) || a.p_key === db.settings.admin_key)) echec("lien_invalide");
@@ -160,6 +163,20 @@ window.Mock = (() => {
       const p = a.p_photo || null;
       if (p && (!/^data:image\/(jpeg|png|webp);base64,/.test(p) || p.length > 150000)) echec("photo_invalide");
       invite(db, a.p_token).photo = p;
+    },
+    guest_set_accomp(db, a) {
+      const g = invite(db, a.p_token);
+      if (g.attending !== "oui") echec("pas_inscrit");
+      const e = a.p_enfants;
+      if (!Number.isInteger(e) || e < 0 || e > 10) echec("enfants_invalide");
+      g.plus_adulte = !!a.p_adulte; g.enfants = e;
+    },
+    admin_set_accomp(db, a) {
+      admin(db, a.p_key);
+      const e = a.p_enfants;
+      if (!Number.isInteger(e) || e < 0 || e > 10) echec("enfants_invalide");
+      const g = db.guests.find(x => x.id === a.p_id);
+      if (g && g.attending === "oui") { g.plus_adulte = !!a.p_adulte; g.enfants = e; }
     },
     admin_state(db, a) {
       admin(db, a.p_key);
@@ -198,7 +215,7 @@ window.Mock = (() => {
       if (g) {
         g.attending_at = arrivee(g, a.p_attending);
         Object.assign(g, reponse(a), { contribution_at: maintenant(), contribution_by: "admin" });
-        if (a.p_attending === "non") { g.theme_id = null; g.voted_at = null; }
+        if (a.p_attending === "non") Object.assign(g, { theme_id: null, voted_at: null, plus_adulte: false, enfants: 0 });
       }
     },
   };
@@ -252,6 +269,7 @@ window.App = (() => {
     prenom_inconnu: "Ce prénom n’est pas encore dans la liste des invités.",
     prenom_trop_long: "Ce prénom est trop long (80 caractères au maximum).",
     photo_invalide: "Cette photo ne peut pas être enregistrée. Essayez une autre image (JPEG ou PNG).",
+    enfants_invalide: "Le nombre d’enfants doit être entre 0 et 10.",
     prenom_ambigu: "Plusieurs invités ont ce prénom. Écrivez votre nom complet, tel que l’organisatrice l’a inscrit (par ex. avec l’initiale du nom).",
     vote_clos: "Le vote est clos : la date limite est passée.",
     theme_inconnu: "Ce thème n’existe plus. Rechargez la page.",
