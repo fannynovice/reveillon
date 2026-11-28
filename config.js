@@ -4,7 +4,7 @@
 // =====================================================================
 window.REVEILLON = {
   // ex. "https://bnmfabksbvouameikpio.supabase.co"
-  supabaseUrl: "",
+  supabaseUrl: "https://bnmfabksbvouameikpio.supabase.co",
   // Clé publique "anon public" (eyJ…) ou "publishable" (sb_publishable_…).
   // Ne JAMAIS mettre ici la clé "service_role" / "secret".
   supabaseKey: "bnmfabksbvouameikpio",
