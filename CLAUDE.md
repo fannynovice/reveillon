@@ -5,8 +5,19 @@ Claude Code le lit automatiquement quand on ouvre ce dossier.
 
 ## Le projet
 
-Site d'invitation au réveillon chez l'organisatrice. Les invités ouvrent un **lien personnel** depuis WhatsApp
-(mobile d'abord), **sans compte**. Les données sont partagées entre tous et conservées.
+Site d'invitation au réveillon chez l'organisatrice. Les invités ouvrent **un lien unique, le même pour tous**
+(`index.html`) depuis WhatsApp (mobile d'abord), et s'identifient avec leur **prénom, sans mot de passe**
+(fonction `guest_login`). Le jeton de l'invité est alors mémorisé sur l'appareil (`localStorage`, clé
+`reveillon-invite`). Les anciens liens personnels `etape0.html?i=<jeton>` marchent toujours (dépannage).
+Les données sont partagées entre tous et conservées.
+
+Connexion par prénom : nom complet identique, sinon premier mot du nom ; majuscules, accents et espaces ignorés
+(`_norm` en SQL = `norm` en JS). Plusieurs invités possibles = refus « prenom_ambigu » ; l'admin signale ces cas.
+Prénom inconnu : `index.html` demande confirmation (« Oui, c'est moi : m'ajouter » / « Corriger mon prénom »), puis
+`guest_login(p_name, p_create := true)` ajoute l'invité (`self_registered = true`, étiquette « Ajouté·e par le lien »
+dans l'admin) et le connecte. Nom tapé tout en minuscules → majuscules aux mots (`initcap` / équivalent JS).
+Choix assumé : sans mot de passe, quiconque connaît un prénom peut répondre à la place de cet invité, et quiconque
+a le lien peut s'ajouter à la liste (l'admin peut supprimer un intrus).
 
 - Hébergement : GitHub Pages (ce dépôt, racine, branche `main`).
 - Données : Supabase, uniquement via des fonctions RPC (voir `supabase/schema.sql`).
@@ -21,7 +32,7 @@ Site d'invitation au réveillon chez l'organisatrice. Les invités ouvrent un **
 | `etape1.html?i=…` | **Vote du thème** : thèmes avec photo et description, un vote par invité, modifiable jusqu'à la date limite. Après un vote, retour automatique au Récap (`&vote=ok` affiche une confirmation). |
 | `etape2.html?i=…` | **Ce que j'apporte** : plat (salé / sucré) et boisson, aucun champ obligatoire. |
 | `admin.html` | Clé admin. Date limite du vote, thèmes + photo (réduite à 900 px, stockée en data URL), ajout progressif d'invités, liens à envoyer (WhatsApp / copier), « Saisir sa réponse » à la place d'un invité. |
-| `index.html` | Accueil neutre sans lien (redirige vers `etape0` si `?i=` présent). |
+| `index.html` | **Lien unique** : connexion par prénom, puis `etape0`. Déjà connecté sur l'appareil → `etape0` directement. `?i=` → `etape0`. `?perdu=1` : invité introuvable (supprimé). |
 | `etape3.html` | Ancienne page, redirige vers `etape0`. |
 
 Règles : les étapes 1 et 2 ne sont accessibles qu'aux invités qui ont dit « Je viens » (verrou dans la page **et** dans
@@ -58,7 +69,10 @@ Supabase via `_require_attending`). Répondre « Je ne viens pas » efface le vo
 
 ## Reste à faire / points ouverts
 
-- `supabase/schema.sql` a changé (réponse « Je viens / Non », verrou des étapes) : **le relancer dans Supabase**.
+- `supabase/schema.sql` a changé (réponse « Je viens / Non », verrou des étapes, puis `guest_login` pour le lien
+  unique le 28/11/2026) : **le relancer dans Supabase**, sinon la connexion par prénom échoue en ligne.
+- Tester en local : `.claude/serve.ps1 -Demo` (serveur PowerShell, sert un `config.js` vide = mode démo sans
+  toucher au vrai fichier). Le dossier `.claude/` est exclu de Git via `.git/info/exclude`.
   Il n'a jamais été exécuté sur un vrai Supabase par Claude : à vérifier.
 - Les easter eggs de la première version (téléphérique, sonnette…) n'ont pas été repris dans les pages actuelles.
 - Infos pratiques (adresse, heure d'arrivée, dress code + paillettes, parking / covoiturage, couchages) présentes

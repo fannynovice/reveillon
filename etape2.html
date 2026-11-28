@@ -259,8 +259,10 @@ window.Mock = (() => {
   const nn = s => { s = (s || "").trim(); return s || null; };
   const echec = m => { throw new Error(m); };
   const maintenant = () => new Date().toISOString();
+  // Comme _norm() en SQL : minuscules, sans accents, espaces réduits
+  const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 
-  const admin = (db, k) => { if (k !== db.settings.admin_key) echec("acces_refuse"); };
+  const admin =(db, k) => { if (k !== db.settings.admin_key) echec("acces_refuse"); };
   // Réponse à l'invitation : si « non », on efface ce qui était prévu
   const reponse = a => {
     if (a.p_attending !== "oui" && a.p_attending !== "non") echec("reponse_manquante");
@@ -279,6 +281,25 @@ window.Mock = (() => {
       const g = invite(db, a.p_token);
       return { guest: { name: g.name, theme_id: g.theme_id, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at },
                deadline: db.settings.vote_deadline, themes: themesJson(db) };
+    },
+    guest_login(db, a) {
+      const n = norm(a.p_name);
+      if (!n) echec("prenom_manquant");
+      let t = db.guests.filter(g => norm(g.name) === n);
+      if (!t.length) t = db.guests.filter(g => norm(g.name).split(" ")[0] === n);
+      if (t.length > 1) echec("prenom_ambigu");
+      if (!t.length) {
+        const propre = (a.p_name || "").replace(/\s+/g, " ").trim();
+        if (propre.length > 80) echec("prenom_trop_long");
+        if (!a.p_create) echec("prenom_inconnu");
+        // Comme initcap() en SQL si tout est en minuscules : « lucas martin » → « Lucas Martin »
+        const nom = propre === propre.toLowerCase() ? propre.replace(/(^|[^\p{L}\p{N}])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : propre;
+        const g = { id: uid(), token: jeton(), name: nom, theme_id: null, voted_at: null, food: null, food_type: null, drink: null,
+          attending: null, contribution_at: null, contribution_by: null, self_registered: true, created_at: maintenant() };
+        db.guests.push(g);
+        return { token: g.token, name: g.name, created: true };
+      }
+      return { token: t[0].token, name: t[0].name, created: false };
     },
     guest_vote(db, a) {
       if (invite(db, a.p_token).attending !== "oui") echec("pas_inscrit");
@@ -329,7 +350,7 @@ window.Mock = (() => {
       admin(db, a.p_key);
       const noms = (a.p_names || []).map(n => n.trim()).filter(n => n && n.length <= 80);
       noms.forEach(name => db.guests.push({ id: uid(), token: jeton(), name, theme_id: null, voted_at: null, food: null, food_type: null,
-        drink: null, attending: null, contribution_at: null, contribution_by: null, created_at: maintenant() }));
+        drink: null, attending: null, contribution_at: null, contribution_by: null, self_registered: false, created_at: maintenant() }));
       return noms.length;
     },
     admin_rename_guest(db, a) { admin(db, a.p_key); const g = db.guests.find(x => x.id === a.p_id); if (g) g.name = a.p_name.trim(); },
@@ -366,6 +387,14 @@ window.App = (() => {
 
   // Appel d'une fonction Supabase (ou du mode démo)
   async function rpc(fn, args = {}) {
+    try { return await appel(fn, args); }
+    catch (e) {
+      // Invité supprimé ou lien périmé : on oublie ce prénom et on revient à l'accueil
+      if (e.message === "lien_invalide" && args.p_token) { deconnecter(); location.replace("index.html?perdu=1"); }
+      throw e;
+    }
+  }
+  async function appel(fn, args) {
     if (DEMO) return window.Mock.call(fn, args);
     const headers = { "Content-Type": "application/json", apikey: CFG.supabaseKey };
     if (CFG.supabaseKey.startsWith("eyJ")) headers.Authorization = "Bearer " + CFG.supabaseKey;
@@ -380,7 +409,11 @@ window.App = (() => {
   }
 
   const MESSAGES = {
-    lien_invalide: "Ce lien d’invitation n’est pas valide. Vérifiez le lien reçu, ou demandez-en un nouveau à l’organisatrice.",
+    lien_invalide: "Nous ne vous retrouvons pas dans la liste des invités. Reconnectez-vous avec votre prénom.",
+    prenom_manquant: "Écrivez votre prénom.",
+    prenom_inconnu: "Ce prénom n’est pas encore dans la liste des invités.",
+    prenom_trop_long: "Ce prénom est trop long (80 caractères au maximum).",
+    prenom_ambigu: "Plusieurs invités ont ce prénom. Écrivez votre nom complet, tel que l’organisatrice l’a inscrit (par ex. avec l’initiale du nom).",
     vote_clos: "Le vote est clos : la date limite est passée.",
     theme_inconnu: "Ce thème n’existe plus. Rechargez la page.",
     acces_refuse: "Clé admin incorrecte.",
@@ -390,8 +423,15 @@ window.App = (() => {
   };
   const messageErreur = e => MESSAGES[e && e.message] || "Une erreur est survenue (" + (e && e.message) + "). Réessayez.";
 
-  // Jeton de l'invité, lu dans l'adresse : etape1.html?i=XXXX
-  const jeton = new URLSearchParams(location.search).get("i") || "";
+  // Jeton de l'invité : dans l'adresse (etape1.html?i=XXXX, anciens liens personnels),
+  // sinon celui mémorisé sur cet appareil quand l'invité s'est connecté avec son prénom (index.html).
+  const MEMO = "reveillon-invite";
+  const lireMemo = () => { try { return localStorage.getItem(MEMO) || ""; } catch (e) { return ""; } };
+  const jeton = new URLSearchParams(location.search).get("i") || lireMemo();
+  function connecter(t) { try { localStorage.setItem(MEMO, t); } catch (e) {} }
+  function deconnecter() { try { localStorage.removeItem(MEMO); } catch (e) {} }
+  // Pages invités : sans jeton, on renvoie vers l'accueil pour se connecter
+  function exigerInvite() { if (!jeton) { location.replace("index.html"); return false; } return true; }
 
   // Petit constructeur d'éléments (textContent uniquement : pas d'injection HTML)
   function el(tag, props = {}, ...enfants) {
@@ -452,12 +492,13 @@ window.App = (() => {
 
   const typePlat = t => t === "sale" ? "salé" : t === "sucre" ? "sucré" : "";
 
-  return { DEMO, rpc, messageErreur, jeton, el, message, photoSure, dateLisible, voteOuvert, etapes, verrouillerEtapes, typePlat };
+  return { DEMO, rpc, messageErreur, jeton, lireMemo, connecter, deconnecter, exigerInvite, el, message, photoSure, dateLisible, voteOuvert, etapes, verrouillerEtapes, typePlat };
 })();
 </script>
 <script>
 (() => {
-  const { rpc, message, messageErreur, jeton, etapes, verrouillerEtapes } = App;
+  const { rpc, message, messageErreur, jeton, etapes, verrouillerEtapes, exigerInvite } = App;
+  if (!exigerInvite()) return;
   const $ = id => document.getElementById(id);
   $("etapes").append(etapes(2));
   $("suivant").href = "etape0.html?i=" + encodeURIComponent(jeton);

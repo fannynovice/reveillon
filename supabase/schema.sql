@@ -99,6 +99,46 @@ begin
     'themes', public._themes_json());
 end $$;
 
+-- Nom simplifié pour la connexion par prénom : minuscules, sans accents, espaces réduits.
+-- (Le mode démo fait la même chose en JavaScript.)
+create or replace function public._norm(p text)
+returns text language sql immutable set search_path = public as $$
+  select translate(lower(btrim(regexp_replace(coalesce(p, ''), '\s+', ' ', 'g'))),
+                   'àáâãäåçèéêëìíîïñòóôõöùúûüýÿ', 'aaaaaaceeeeiiiinooooouuuuyy');
+$$;
+
+-- Invité qui s'est inscrit tout seul depuis le lien unique (prénom absent de la liste de l'admin)
+alter table public.guests add column if not exists self_registered boolean not null default false;
+
+-- Lien unique : l'invité tape son prénom (sans mot de passe) et récupère son jeton.
+-- 1) nom complet identique, sinon 2) premier mot du nom (« Jo » trouve « Jo et Sam »).
+-- Plusieurs invités possibles = 'prenom_ambigu' (taper le nom complet tel que l'organisatrice l'a saisi).
+-- Prénom inconnu = 'prenom_inconnu' ; si p_create (l'invité a confirmé), il est ajouté à la liste et connecté.
+drop function if exists public.guest_login(text);
+create or replace function public.guest_login(p_name text, p_create boolean default false)
+returns json language plpgsql security definer set search_path = public as $$
+declare n text := public._norm(p_name); k int; g guests;
+        propre text := btrim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g'));
+begin
+  if n = '' then raise exception 'prenom_manquant'; end if;
+  if char_length(propre) > 80 then raise exception 'prenom_trop_long'; end if;
+  select count(*) into k from guests where public._norm(name) = n;
+  if k = 0 then
+    select count(*) into k from guests where split_part(public._norm(name), ' ', 1) = n;
+    if k = 1 then select * into g from guests where split_part(public._norm(name), ' ', 1) = n; end if;
+  elsif k = 1 then
+    select * into g from guests where public._norm(name) = n;
+  end if;
+  if k > 1 then raise exception 'prenom_ambigu'; end if;
+  if k = 0 then
+    if not coalesce(p_create, false) then raise exception 'prenom_inconnu'; end if;
+    -- Tapé tout en minuscules (« lucas martin ») : majuscules aux mots (« Lucas Martin »)
+    insert into guests (name, self_registered) values (case when propre = lower(propre) then initcap(propre) else propre end, true) returning * into g;
+    return json_build_object('token', g.token, 'name', g.name, 'created', true);
+  end if;
+  return json_build_object('token', g.token, 'name', g.name, 'created', false);
+end $$;
+
 -- Les étapes 1 (vote) et 2 (apport) sont réservées aux invités qui ont répondu « Je viens »
 create or replace function public._require_attending(p_token text)
 returns void language plpgsql stable security definer set search_path = public as $$
@@ -180,7 +220,8 @@ begin
                  'theme_id', g.theme_id, 'voted_at', g.voted_at,
                  'attending', g.attending,
                  'food', g.food, 'food_type', g.food_type, 'drink', g.drink,
-                 'contribution_at', g.contribution_at, 'contribution_by', g.contribution_by)
+                 'contribution_at', g.contribution_at, 'contribution_by', g.contribution_by,
+                 'self_registered', g.self_registered)
                order by g.created_at), '[]'::json) from guests g));
 end $$;
 
@@ -266,9 +307,10 @@ end $$;
 --  Droits : seules les fonctions publiques sont appelables par la page
 -- ---------------------------------------------------------------------
 revoke all on function public._is_admin(text), public._require_admin(text), public._require_attending(text),
-  public._themes_json(), public._participants_json() from public, anon, authenticated;
+  public._themes_json(), public._participants_json(), public._norm(text) from public, anon, authenticated;
 
 revoke all on function
+  public.guest_login(text, boolean),
   public.guest_get(text), public.guest_vote(text, uuid),
   public.guest_save_contribution(text, text, text, text), public.guest_set_attending(text, text),
   public.participants(text, text),
@@ -280,6 +322,7 @@ revoke all on function
 from public;
 
 grant execute on function
+  public.guest_login(text, boolean),
   public.guest_get(text), public.guest_vote(text, uuid),
   public.guest_save_contribution(text, text, text, text), public.guest_set_attending(text, text),
   public.participants(text, text),
