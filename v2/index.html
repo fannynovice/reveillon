@@ -191,6 +191,11 @@
   .msg{font-size:15px; margin-top:10px}
   .msg.erreur{color:#FF9C92}
   .msg.ok{color:var(--or-pale)}
+  .accueil{font-weight:600; margin-bottom:14px}
+  .connexion{display:grid; gap:10px}
+  .connexion label{font-size:12px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:var(--or-pale)}
+  .connexion .btn{width:100%; margin-top:4px}
+  .note{font-size:14px; opacity:.8; margin-top:14px}
   .bonjour{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
   .bonjour h2{margin:0}
 
@@ -286,9 +291,10 @@
 <main class="wrap">
   <!-- 1. Prénom -->
   <section class="carte" id="c-prenom" hidden>
-    <h2>Ton prénom</h2>
-    <form id="connexion" class="ligne" novalidate>
-      <input type="text" id="prenom" autocomplete="given-name" placeholder="Ex. Camille" maxlength="80" aria-label="Ton prénom">
+    <p class="accueil">Bienvenue ! Entre ton prénom pour accéder à la soirée.</p>
+    <form id="connexion" class="connexion" novalidate>
+      <label for="prenom">Ton prénom</label>
+      <input type="text" id="prenom" autocomplete="given-name" placeholder="ex. Camille" maxlength="80">
       <button class="btn plein" id="entrer" type="submit">Entrer</button>
     </form>
     <div id="nouveau" hidden>
@@ -299,6 +305,7 @@
       </div>
     </div>
     <p class="msg" id="msg-prenom" hidden></p>
+    <p class="note">Pas de mot de passe : ton prénom suffit. Il est retenu sur ce téléphone pour la prochaine fois.</p>
   </section>
 
   <!-- 2. Réponse -->
