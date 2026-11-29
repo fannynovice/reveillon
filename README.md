@@ -9,18 +9,12 @@ Pour reprendre le travail avec Claude, voir [`CLAUDE.md`](CLAUDE.md).
 
 | Page | Pour qui | Rôle |
 |---|---|---|
-| `etape0.html?i=…` | Invité | **Récap** : décompte du nouvel an, « Je viens / Je ne viens pas », action prioritaire, décompte de fin de vote, **la table du réveillon**, festive, qui se remplit au fil des acceptations (photo de chacun, pastille « +N » pour les accompagnants ; seul le nombre d’invités ayant accepté est affiché), choix « Avec un adulte » et nombre d’enfants, récap des votes, qui apporte quoi (seulement ceux qui viennent) |
-| `etape1.html?i=…` | Invité qui vient | **Vote du thème** (photo + description), modifiable jusqu'à la date limite ; après un vote, retour au Récap |
-| `etape2.html?i=…` | Invité qui vient | **Ce que j'apporte** : plat (salé / sucré) et boisson, rien d'obligatoire |
-| `admin.html` | Organisatrice | Date limite du vote, thèmes et photos, ajout d'invités, liens à envoyer, saisie de la réponse d'un invité |
-| `index.html` | Tout le monde | **Le lien à envoyer** : l'invité entre son prénom, il est reconnu sur ce téléphone ensuite |
-| `etape3.html` | — | Ancienne page, redirige vers le Récap |
+| `index.html` | Invités | **Le lien à envoyer**, une seule page : prénom → « Je viens / Je ne viens pas » → vote du thème → avec qui (partenaire, enfants) → ce que j'apporte → qui apporte quoi. Décompte du nouvel an et easter eggs. La page prend le style du thème voté. |
+| `admin.html` | Organisatrice | Date limite du vote, thèmes, invités, liens, saisie de la réponse d'un invité |
+| `etape0-3.html`, `v2/` | — | Anciennes adresses : redirigent vers `index.html` (les liens personnels `?i=` marchent toujours) |
 
-Les étapes 1 et 2 sont verrouillées (grisées, et refusées par Supabase) tant que l'invité n'a pas répondu « Je viens ».
-Répondre « Je ne viens pas » efface son vote et son apport.
-
-Chaque page est autonome (style et code inclus). Fichiers à part : `config.js` (connexion Supabase ; sans lui, mode démo)
-et `supabase/schema.sql`. Les pages invités portent le thème visuel « Grand Hôtel des Neiges » ; l'admin reste neutre.
+La V1 (pages en plusieurs étapes, table du réveillon, photos) est rangée dans `archives/v1/`.
+Les données Supabase sont les mêmes : rien à relancer.
 
 ## Mode démo
 

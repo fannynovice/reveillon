@@ -24,36 +24,22 @@ a le lien peut s'ajouter à la liste (l'admin peut supprimer un intrus).
 - `config.js` contient l'URL et la clé publique Supabase de l'organisatrice : **ne jamais l'écraser** lors d'un envoi.
   Vide = mode démo (données dans le navigateur, clé admin `demo`).
 
-## Parcours
+## Parcours (V2, depuis le 29/11/2026)
 
-| Page | Rôle |
-|---|---|
-| `etape0.html?i=<jeton>` | **Récap** (le lien envoyé). En haut : décompte du nouvel an. Puis « Je viens / Je ne viens pas ». Si « je viens » : action prioritaire (voter tant que le vote est ouvert, puis « Ce que j'apporte » en priorité après la date limite). Décompte de fin de vote, **la table du réveillon** (voir plus bas), récap des votes, « Qui apporte quoi » (seulement ceux qui viennent). |
-| `etape1.html?i=…` | **Vote du thème** : thèmes avec photo et description, un vote par invité, modifiable jusqu'à la date limite. Après un vote, retour automatique au Récap (`&vote=ok` affiche une confirmation). |
-| `etape2.html?i=…` | **Ce que j'apporte** : plat (salé / sucré) et boisson, aucun champ obligatoire. |
-| `admin.html` | Clé admin. Date limite du vote, thèmes + photo (réduite à 900 px, stockée en data URL), ajout progressif d'invités, liens à envoyer (WhatsApp / copier), « Saisir sa réponse » à la place d'un invité. |
-| `index.html` | **Lien unique** : connexion par prénom, puis `etape0`. Déjà connecté sur l'appareil → `etape0` directement. `?i=` → `etape0`. `?perdu=1` : invité introuvable (supprimé). |
-| `etape3.html` | Ancienne page, redirige vers `etape0`. |
+La V1 en plusieurs pages a été remplacée par une **page unique allégée** : `index.html` (copie dans `archives/v1/`
+de l'ancienne version : `index`, `etape0` à `etape3`, avec la table du réveillon et les photos).
 
-**La table du réveillon** (Récap), version festive : nappe rouge velours à dentelle dorée, guirlande lumineuse
-(28 ampoules qui scintillent), confettis, plateau crème au centre avec deux coupes au trait or, « 31 · 12 » et
-**uniquement le nombre d'invités qui ont accepté** (choix de l'organisatrice : aucun total d'invités affiché aux
-invités, ni chaises vides, ni « X votes sur N invités »). Prénoms et « invités ont accepté » en Great Vibes
-(calligraphie, Google Fonts). Les invités « oui » s'assoient dans l'ordre d'arrivée (`attending_at`, réglé quand
-l'invité passe à « oui ») ; les autres n'apparaissent pas. Avatar = photo de l'invité, sinon initiales sur une couleur
-tirée du nom ; pastille or « +N » s'il vient accompagné. Taille des places calculée pour tenir sur le cercle
-(24 à 56 px ; prénoms affichés à partir de 34 px). Les nouveaux arrivants apparaissent avec une petite animation.
-L'invité est repéré par un halo or autour de sa place, avec son prénom (champ `moi` de `participants`). Sous la table, s'il vient :
-« Ajouter / Changer ma photo », « Retirer ». La photo est recadrée en carré 240 px JPEG dans la page (≈ 5 à 25 Ko),
-enregistrée par `guest_set_photo` (data URL, 150 000 caractères max).
-
-**Accompagnants** : sous « Je viens », case « Avec un adulte » et compteur d'enfants (0 à 10), enregistrés aussitôt
-(`guest_set_accomp`, colonnes `plus_adulte` / `enfants`, remis à zéro par « Je ne viens pas »). L'admin les voit
-(badge « + 1 adulte · 2 enfants », total « N personnes attendues » dans le résumé) et peut les saisir
-(`admin_set_accomp`, dans « Saisir sa réponse »).
-
-Règles : les étapes 1 et 2 ne sont accessibles qu'aux invités qui ont dit « Je viens » (verrou dans la page **et** dans
-Supabase via `_require_attending`). Répondre « Je ne viens pas » efface le vote et l'apport de l'invité.
+- `index.html` : prénom (`guest_login`) → « Je viens / Je ne viens pas » (`guest_set_attending`) → si oui : vote du thème
+  (`guest_vote`), « Je viens avec mon partenaire 🫰 » + enfants (`guest_set_accomp`), plat salé/sucré + boisson
+  (`guest_save_contribution`), « Qui apporte quoi » (`participants`). Décompte du nouvel an, easter eggs de la première
+  version (téléphérique, sonnette, lune ×5, « paillettes », confettis à minuit, console).
+- **Habillage selon le thème voté** (`body[data-skin]`) : le thème est reconnu par un mot de son nom
+  (« mauvais », « trompe », « occasion », « folles »). Au vote : vague de couleur, tampon géant, explosion, jingle.
+  Sans vote : décor bleu nuit d'origine.
+- `etape0.html` à `etape3.html` et `v2/index.html` : simples redirections vers `index.html` (en gardant `?i=`).
+- `admin.html` : inchangé (ses liens `etape0.html?i=` passent par la redirection).
+- La page invité est autonome (mode démo `window.Mock` limité aux fonctions invité, code commun inclus).
+- L'organisatrice a autorisé l'envoi direct sur GitHub des retouches de la page invité ; demander pour le reste.
 
 ## Architecture du code (important)
 
