@@ -689,7 +689,7 @@ window.Mock = (() => {
     if (v === "non" && (g.theme_id || g.food || g.drink) && !confirm("Ton vote et ton apport seront effacés. On continue ?")) return;
     try {
       await rpc("guest_set_attending", { p_token: jeton, p_attending: v });
-      msg("msg-reponse", v === "oui" ? "Parfait, ta chambre est réservée !" : "Dommage ! Tu peux changer d’avis ici.");
+      msg("msg-reponse", v === "oui" ? "Parfait, nous avons hâte de célébrer cette nouvelle année avec toi !" : "Dommage ! Tu peux changer d’avis ici.");
       await charger();
     } catch (e) { msg("msg-reponse", erreur(e), "erreur"); }
   });
