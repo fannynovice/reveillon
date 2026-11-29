@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 52'%3E%3Crect x='4' y='14' width='36' height='32' rx='5' fill='%23C8372D'/%3E%3Crect x='9' y='19' width='11' height='11' fill='%23F3EAD7'/%3E%3Crect x='24' y='19' width='11' height='11' fill='%23F3EAD7'/%3E%3Cline x1='22' y1='0' x2='22' y2='14' stroke='%23C9A24B' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600&family=Bungee&family=Comic+Neue:wght@400;700&family=Pacifico&family=Quicksand:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Lato:wght@400;700&family=Poiret+One&display=swap" rel="stylesheet">
 <style>
   /* V2 allégée : une seule page, une colonne, l'essentiel. */
   :root{
@@ -17,10 +17,48 @@
     --creme:#F3EAD7; --rouge:#C8372D; --or:#C9A24B; --or-pale:#E6CF8E;
     --f-deco:"Limelight", Georgia, serif;
     --f-texte:"Josefin Sans", "Avenir Next", system-ui, sans-serif;
+    --mont-1:#2E4470; --mont-2:#14203A; --fond:none; --ombre-titre:0 2px 0 var(--rouge), 0 0 40px rgba(201,162,75,.25);
     color-scheme:dark;
   }
+
+  /* ---------- Habillage selon le thème voté (body[data-skin]) : couleurs, polices, motif de fond.
+     --creme = couleur du texte, --nuit = fond, --nuit-3 = cartes, --encre = champs. */
+  body[data-skin=mauvais]{
+    --nuit:#FF2E93; --nuit-2:#FF7A00; --nuit-3:#7A1FA2; --encre:#3D0B52; --creme:#F4FF3A; --rouge:#00C2A8; --or:#B6FF00; --or-pale:#F4FF3A;
+    --mont-1:#7A1FA2; --mont-2:#00C2A8; --f-deco:"Bungee", Impact, sans-serif; --f-texte:"Comic Neue", "Comic Sans MS", cursive;
+    --fond:repeating-linear-gradient(45deg, rgba(182,255,0,.35) 0 14px, transparent 14px 40px), radial-gradient(circle, rgba(0,0,0,.25) 3px, transparent 4px) 0 0/22px 22px;
+    --ombre-titre:3px 3px 0 #00C2A8, 6px 6px 0 #7A1FA2;
+  }
+  body[data-skin=trompee]{
+    --nuit:#D9F0F7; --nuit-2:#FDE2EC; --nuit-3:#FFFFFF; --encre:#F4F9FB; --creme:#3A4A6B; --rouge:#F28DB2; --or:#8FC9DD; --or-pale:#E5739D;
+    --mont-1:#B9E0EC; --mont-2:#F7C6D7; --f-deco:"Pacifico", cursive; --f-texte:"Quicksand", system-ui, sans-serif;
+    --fond:radial-gradient(circle, rgba(242,141,178,.35) 4px, transparent 5px) 0 0/34px 34px, radial-gradient(circle, rgba(143,201,221,.4) 3px, transparent 4px) 17px 17px/34px 34px;
+    --ombre-titre:0 3px 0 #FFFFFF; color-scheme:light;
+  }
+  body[data-skin=occasion]{
+    --nuit:#0B0B0F; --nuit-2:#1C1C26; --nuit-3:#15151C; --encre:#000000; --creme:#ECECF2; --rouge:#B9B9C9; --or:#D7D7E3; --or-pale:#FFFFFF;
+    --mont-1:#2A2A36; --mont-2:#15151C; --f-deco:"Playfair Display", Georgia, serif; --f-texte:"Lato", system-ui, sans-serif;
+    --fond:radial-gradient(circle, rgba(255,255,255,.55) 1px, transparent 1.5px) 0 0/19px 19px, radial-gradient(circle, rgba(215,215,227,.35) 1px, transparent 1.5px) 9px 11px/27px 27px;
+    --ombre-titre:0 0 18px rgba(255,255,255,.55);
+  }
+  body[data-skin=folles]{
+    --nuit:#0E0E0E; --nuit-2:#1A1712; --nuit-3:#141210; --encre:#050505; --creme:#F2E6C9; --rouge:#B8912F; --or:#D4AF37; --or-pale:#F1D98A;
+    --mont-1:#2B2418; --mont-2:#141210; --f-deco:"Poiret One", Georgia, serif; --f-texte:"Josefin Sans", system-ui, sans-serif;
+    --fond:radial-gradient(circle at 50% 100%, transparent 0 14px, rgba(212,175,55,.28) 15px 16px, transparent 17px 22px, rgba(212,175,55,.18) 23px 24px, transparent 25px) 0 0/50px 26px;
+    --ombre-titre:0 0 22px rgba(212,175,55,.5);
+  }
+  body[data-skin=occasion] .btn.plein, body[data-skin=folles] .btn.plein{color:#0B0B0F}
+  body[data-skin=trompee] .btn.plein{color:#FFFFFF}
+  body[data-skin=trompee] .flap{background:#FFFFFF; color:var(--creme); border-color:var(--or)}
+  body[data-skin=trompee] .flap::after{background:rgba(58,74,107,.2)}
+  body[data-skin=mauvais] .theme{color:#3D0B52}
+  body[data-skin=folles] h1, body[data-skin=folles] h2{letter-spacing:.08em; font-weight:400}
+  body[data-skin=trompee] h1{font-size:clamp(42px,12vw,72px)}
+
   *{box-sizing:border-box; margin:0; padding:0}
-  body{background:var(--nuit); color:var(--creme); font-family:var(--f-texte); font-size:17px; line-height:1.5; overflow-x:hidden; -webkit-font-smoothing:antialiased}
+  body{background:var(--fond), var(--nuit); color:var(--creme); font-family:var(--f-texte); font-size:17px; line-height:1.5; overflow-x:hidden; -webkit-font-smoothing:antialiased;
+    transition:background-color .6s, color .6s}
+  .carte,.theme,input[type=text],.btn,.flap{transition:background-color .6s, color .6s, border-color .6s}
   button,input{font:inherit; color:inherit}
   :focus-visible{outline:2px solid var(--or-pale); outline-offset:3px}
   [hidden]{display:none!important}
@@ -29,7 +67,9 @@
 
   /* ---------- En-tête */
   .hero{position:relative; text-align:center; overflow:hidden; padding:86px 0 110px;
-    background:radial-gradient(circle at 50% 35%, rgba(230,207,142,.16) 0 90px, transparent 220px), linear-gradient(180deg, var(--nuit), var(--nuit-2) 75%, var(--nuit))}
+    background:radial-gradient(circle at 50% 35%, rgba(230,207,142,.16) 0 90px, transparent 220px), var(--fond), linear-gradient(180deg, var(--nuit), var(--nuit-2) 75%, var(--nuit))}
+  .peaks .m1{fill:var(--mont-1)} .peaks .m2{fill:var(--mont-2)}
+  .peaks polygon{transition:fill .6s}
   .moon{position:absolute; top:22px; right:max(20px, env(safe-area-inset-right,0px)); width:32px; height:32px; border-radius:50%; border:0; cursor:pointer; z-index:4;
     background:radial-gradient(circle at 35% 35%, #FFF6DA, var(--or-pale) 60%, var(--or)); box-shadow:0 0 24px rgba(230,207,142,.5); -webkit-tap-highlight-color:transparent}
   .cable{position:absolute; top:58px; left:-10%; width:120%; height:2px; background:var(--or); transform:rotate(-7deg); z-index:2; opacity:.8}
@@ -40,7 +80,7 @@
   .peaks{position:absolute; inset:auto 0 0 0; width:100%; height:90px; z-index:0}
   .hero .wrap{position:relative; z-index:3}
   .kicker{font-weight:600; letter-spacing:.3em; text-transform:uppercase; font-size:12px; color:var(--or-pale)}
-  h1{font-family:var(--f-deco); font-weight:400; font-size:clamp(48px,14vw,84px); line-height:1; margin:12px 0 4px; text-shadow:0 2px 0 var(--rouge), 0 0 40px rgba(201,162,75,.25)}
+  h1{font-family:var(--f-deco); font-weight:400; font-size:clamp(48px,14vw,84px); line-height:1; margin:12px 0 4px; text-shadow:var(--ombre-titre)}
   .date{letter-spacing:.3em; color:var(--or-pale); margin-bottom:22px; font-size:15px}
   .board{display:flex; gap:8px; justify-content:center}
   .unit{display:flex; flex-direction:column; align-items:center; gap:6px}
@@ -84,8 +124,8 @@
   .theme[disabled]{cursor:default}
   .theme img,.theme .vignette{width:56px; height:56px; border-radius:4px; object-fit:cover; background:var(--nuit-2)}
   .theme b{font-family:var(--f-deco); font-weight:400; font-size:19px; line-height:1.1; display:block}
-  .theme small{font-size:13px; color:#33405E; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
-  .theme .nb{font-size:13px; font-weight:600; color:#5D6B88; white-space:nowrap}
+  .theme small{font-size:13px; opacity:.8; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .theme .nb{font-size:13px; font-weight:600; opacity:.7; white-space:nowrap}
   .theme[aria-pressed=true]{box-shadow:0 0 0 3px var(--rouge), 0 8px 20px rgba(0,0,0,.35)}
   .theme[aria-pressed=true] .nb{color:var(--rouge)}
 
@@ -142,11 +182,11 @@
     </button>
   </div>
   <svg class="peaks" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
-    <polygon points="0,200 0,120 70,40 130,110 190,30 260,120 320,60 400,130 400,200" fill="#2E4470"/>
+    <polygon class="m1" points="0,200 0,120 70,40 130,110 190,30 260,120 320,60 400,130 400,200"/>
     <polygon points="70,40 52,62 64,58 74,66 86,56" fill="#F3EAD7"/>
     <polygon points="190,30 168,58 182,52 192,62 206,50" fill="#F3EAD7"/>
     <polygon points="320,60 304,80 316,76 324,84 336,74" fill="#F3EAD7"/>
-    <polygon points="0,200 0,160 90,110 170,160 250,100 330,150 400,120 400,200" fill="#14203A"/>
+    <polygon class="m2" points="0,200 0,160 90,110 170,160 250,100 330,150 400,120 400,200"/>
   </svg>
   <div class="wrap">
     <h1>Réveillon</h1>
@@ -439,12 +479,35 @@ window.Mock = (() => {
     const connu = !!(jeton && etat);
     $("c-prenom").hidden = connu;
     $("c-reponse").hidden = !connu;
-    if (!connu) { $("si-viens").hidden = true; return; }
+    if (!connu) { $("si-viens").hidden = true; habiller(null); return; }
     const g = etat.guest;
     $("bonjour").textContent = "Bonsoir " + g.name.split(" ")[0];
     $("viens").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === g.attending)));
     $("si-viens").hidden = g.attending !== "oui";
+    habiller(g.attending === "oui" ? g.theme_id : null);
     if (g.attending === "oui") { themes(); accomp(); apport(); buffet(); }
+  }
+
+  // ---------- Habillage : la page prend le style du thème voté (reconnu par son nom)
+  const HABITS = {
+    mauvais: { cle: /mauvais/, couleur: "#FF2E93", pluie: ["#FF2E93", "#B6FF00", "#00C2A8", "#FF7A00"], mot: "Mauvais goût activé. Tes yeux s’en remettront en 2027." },
+    trompee: { cle: /trompe/, couleur: "#D9F0F7", pluie: ["#F28DB2", "#8FC9DD", "#FFFFFF"], mot: "Oups… ce n’est pas la bonne salle. Reste quand même !" },
+    occasion: { cle: /occasion/, couleur: "#0B0B0F", pluie: ["#FFFFFF", "#D7D7E3", "#B9B9C9"], mot: "Enfin une occasion de la sortir du placard." },
+    folles: { cle: /annees folles|folles/, couleur: "#0E0E0E", pluie: ["#D4AF37", "#F1D98A", "#F2E6C9"], mot: "Gatsby t’attend au bar. Charleston obligatoire." },
+  };
+  const sansAccent = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  function skinDe(themeId) {
+    const t = etat && (etat.themes || []).find(x => x.id === themeId);
+    if (!t) return "";
+    const n = sansAccent(t.name);
+    return Object.keys(HABITS).find(k => HABITS[k].cle.test(n)) || "";
+  }
+  function habiller(themeId, fete) {
+    const s = skinDe(themeId);
+    if ((document.body.dataset.skin || "") === s) return;
+    if (s) document.body.dataset.skin = s; else delete document.body.dataset.skin;
+    document.querySelector('meta[name="theme-color"]').content = s ? HABITS[s].couleur : "#1B2A4A";
+    if (fete && s) { pluie(110, HABITS[s].pluie, 2.5); dire(HABITS[s].mot); }
   }
 
   // ---------- 2. Je viens / je ne viens pas
@@ -481,8 +544,11 @@ window.Mock = (() => {
   }
   async function voter(id) {
     if (id === etat.guest.theme_id) return;
+    const avant = etat.guest.theme_id;
+    // Instantané : la page change de style avant même la réponse du serveur
+    etat.guest.theme_id = id; habiller(id, true); themes();
     try { await rpc("guest_vote", { p_token: jeton, p_theme: id }); msg("msg-theme", "Vote enregistré."); await charger(); }
-    catch (e) { msg("msg-theme", erreur(e), "erreur"); }
+    catch (e) { etat.guest.theme_id = avant; habiller(avant); themes(); msg("msg-theme", erreur(e), "erreur"); }
   }
 
   // ---------- 4. Avec qui (enregistré aussitôt)
