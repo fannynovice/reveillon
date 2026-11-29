@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Réveillon · Grand Hôtel des Neiges</title>
+<meta name="description" content="Réveillon du 31 décembre : ton prénom, le thème, avec qui tu viens et ce que tu apportes.">
+<meta name="theme-color" content="#1B2A4A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 52'%3E%3Crect x='4' y='14' width='36' height='32' rx='5' fill='%23C8372D'/%3E%3Crect x='9' y='19' width='11' height='11' fill='%23F3EAD7'/%3E%3Crect x='24' y='19' width='11' height='11' fill='%23F3EAD7'/%3E%3Cline x1='22' y1='0' x2='22' y2='14' stroke='%23C9A24B' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* V2 allégée : une seule page, une colonne, l'essentiel. Thème « Grand Hôtel des Neiges ». */
+  :root{
+    --nuit:#1B2A4A; --nuit-2:#24375E; --nuit-3:#14203A; --encre:#0D1527;
+    --creme:#F3EAD7; --rouge:#C8372D; --or:#C9A24B; --or-pale:#E6CF8E;
+    --f-deco:"Limelight", Georgia, serif;
+    --f-texte:"Josefin Sans", "Avenir Next", system-ui, sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{background:var(--nuit); color:var(--creme); font-family:var(--f-texte); font-size:17px; line-height:1.5; overflow-x:hidden; -webkit-font-smoothing:antialiased}
+  button,input{font:inherit; color:inherit}
+  :focus-visible{outline:2px solid var(--or-pale); outline-offset:3px}
+  [hidden]{display:none!important}
+  .wrap{max-width:520px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
+  .demo{background:var(--or); color:var(--encre); font-size:13px; text-align:center; padding:6px 12px; font-weight:600}
+
+  /* ---------- En-tête */
+  .hero{position:relative; text-align:center; overflow:hidden; padding:86px 0 110px;
+    background:radial-gradient(circle at 50% 35%, rgba(230,207,142,.16) 0 90px, transparent 220px), linear-gradient(180deg, var(--nuit), var(--nuit-2) 75%, var(--nuit))}
+  .moon{position:absolute; top:22px; right:max(20px, env(safe-area-inset-right,0px)); width:32px; height:32px; border-radius:50%; border:0; cursor:pointer; z-index:4;
+    background:radial-gradient(circle at 35% 35%, #FFF6DA, var(--or-pale) 60%, var(--or)); box-shadow:0 0 24px rgba(230,207,142,.5); -webkit-tap-highlight-color:transparent}
+  .cable{position:absolute; top:58px; left:-10%; width:120%; height:2px; background:var(--or); transform:rotate(-7deg); z-index:2; opacity:.8}
+  .cabin{position:absolute; top:-6px; left:0; width:40px; border:0; background:none; cursor:pointer; animation:ride 18s linear -3s infinite; -webkit-tap-highlight-color:transparent}
+  .cabin svg{display:block; width:40px; height:48px}
+  .cabin:hover,.cabin:focus-visible{animation-play-state:paused}
+  @keyframes ride{from{transform:translateX(-60px)} to{transform:translateX(calc(100vw * 1.2 + 60px))}}
+  .peaks{position:absolute; inset:auto 0 0 0; width:100%; height:90px; z-index:0}
+  .hero .wrap{position:relative; z-index:3}
+  .kicker{font-weight:600; letter-spacing:.3em; text-transform:uppercase; font-size:12px; color:var(--or-pale)}
+  h1{font-family:var(--f-deco); font-weight:400; font-size:clamp(48px,14vw,84px); line-height:1; margin:12px 0 4px; text-shadow:0 2px 0 var(--rouge), 0 0 40px rgba(201,162,75,.25)}
+  .date{letter-spacing:.3em; color:var(--or-pale); margin-bottom:22px; font-size:15px}
+  .board{display:flex; gap:8px; justify-content:center}
+  .unit{display:flex; flex-direction:column; align-items:center; gap:6px}
+  .flap{position:relative; min-width:54px; padding:10px 6px 8px; border-radius:6px; background:linear-gradient(180deg,#121C33 0 50%, var(--encre) 50% 100%);
+    border:1px solid rgba(201,162,75,.45); font-family:var(--f-deco); font-size:clamp(26px,8vw,36px); line-height:1; font-variant-numeric:tabular-nums}
+  .flap::after{content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(0,0,0,.6)}
+  .flap.tick{animation:flip .35s ease}
+  @keyframes flip{50%{transform:rotateX(-80deg)}}
+  .label{font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--or-pale)}
+  .departs{margin-top:16px; font-size:12px; letter-spacing:.18em; text-transform:uppercase; opacity:.85}
+  .departs span{color:var(--rouge); font-weight:600}
+
+  /* ---------- Cartes */
+  main{padding:8px 0 40px}
+  .carte{background:var(--nuit-3); border:1px solid rgba(201,162,75,.35); border-radius:6px; padding:20px 18px; margin-top:16px}
+  h2{font-family:var(--f-deco); font-weight:400; font-size:26px; line-height:1.1; margin-bottom:12px}
+  h2 small{display:block; font-family:var(--f-texte); font-size:13px; letter-spacing:.06em; color:var(--or-pale); margin-top:4px}
+  .ligne{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  input[type=text]{flex:1 1 180px; min-width:0; width:100%; background:var(--encre); border:1px solid rgba(201,162,75,.4); border-radius:4px; padding:12px 14px; font-size:17px}
+  input::placeholder{color:rgba(243,234,215,.4)}
+  .btn{display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:10px 20px; border-radius:4px; border:1px solid var(--or); background:transparent;
+    font-weight:600; font-size:14px; letter-spacing:.12em; text-transform:uppercase; cursor:pointer}
+  .btn.plein{background:var(--rouge); border-color:var(--rouge)}
+  .btn[disabled]{opacity:.5; cursor:wait}
+  .lien{background:none; border:0; color:var(--or-pale); text-decoration:underline; cursor:pointer; font-size:14px; padding:4px 0}
+  .msg{font-size:15px; margin-top:10px}
+  .msg.erreur{color:#FF9C92}
+  .msg.ok{color:var(--or-pale)}
+  .bonjour{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+  .bonjour h2{margin:0}
+
+  /* Choix en pastilles */
+  .choix{display:flex; flex-wrap:wrap; gap:8px}
+  .choix button{min-height:44px; padding:10px 18px; border:1px solid rgba(201,162,75,.5); border-radius:999px; background:none; cursor:pointer; font-size:15px}
+  .choix button[aria-pressed=true]{background:var(--or); color:var(--encre); border-color:var(--or); font-weight:600}
+
+  /* Thèmes */
+  .themes{display:grid; gap:10px}
+  .theme{display:grid; grid-template-columns:56px 1fr auto; gap:12px; align-items:center; width:100%; text-align:left; background:var(--creme); color:var(--nuit);
+    border:0; border-radius:4px 18px 18px 4px; padding:10px 14px 10px 10px; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,.25)}
+  .theme[disabled]{cursor:default}
+  .theme img,.theme .vignette{width:56px; height:56px; border-radius:4px; object-fit:cover; background:var(--nuit-2)}
+  .theme b{font-family:var(--f-deco); font-weight:400; font-size:19px; line-height:1.1; display:block}
+  .theme small{font-size:13px; color:#33405E; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .theme .nb{font-size:13px; font-weight:600; color:#5D6B88; white-space:nowrap}
+  .theme[aria-pressed=true]{box-shadow:0 0 0 3px var(--rouge), 0 8px 20px rgba(0,0,0,.35)}
+  .theme[aria-pressed=true] .nb{color:var(--rouge)}
+
+  /* Accompagnants */
+  .case{display:flex; gap:12px; align-items:center; cursor:pointer; min-height:44px}
+  .case input{width:22px; height:22px; accent-color:var(--rouge)}
+  .stepper{display:inline-flex; align-items:center; border:1px solid rgba(201,162,75,.5); border-radius:4px}
+  .stepper button{width:46px; height:44px; background:none; border:0; font-size:22px; cursor:pointer}
+  .stepper output{min-width:36px; text-align:center; font-family:var(--f-deco); font-size:22px}
+  .rangee{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:8px}
+
+  /* Apport */
+  .champs{display:grid; gap:10px}
+
+  /* Qui apporte quoi */
+  ul.buffet{list-style:none}
+  ul.buffet li{padding:10px 0; border-bottom:1px dashed rgba(201,162,75,.3); overflow-wrap:anywhere}
+  ul.buffet li:last-child{border-bottom:0}
+  ul.buffet b{font-weight:600}
+  ul.buffet span{display:block; font-size:15px; color:rgba(243,234,215,.75)}
+  .vide{color:rgba(243,234,215,.7); font-style:italic}
+
+  footer{text-align:center; font-size:12px; color:rgba(243,234,215,.55); letter-spacing:.08em; padding-bottom:100px}
+  footer p:first-child{color:var(--or); letter-spacing:.5em}
+
+  /* ---------- Easter eggs */
+  .sonnette{position:fixed; right:max(16px, calc(env(safe-area-inset-right,0px) + 12px)); bottom:calc(env(safe-area-inset-bottom,0px) + 16px); z-index:20; width:54px; height:54px; border-radius:50%;
+    border:1px solid var(--or); background:var(--encre); cursor:pointer; display:grid; place-items:center; box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .sonnette svg{width:28px; height:28px}
+  .sonnette.ding svg{animation:ding .5s ease}
+  @keyframes ding{25%{transform:rotate(-14deg)} 50%{transform:rotate(12deg)} 75%{transform:rotate(-6deg)}}
+  .toast{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 86px); transform:translate(-50%,30px); opacity:0; transition:.35s; pointer-events:none;
+    background:var(--creme); color:var(--nuit); padding:12px 18px; border-radius:4px; font-size:15px; border-left:4px solid var(--rouge); width:max-content; max-width:calc(100% - 32px); z-index:30; box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .flocon{position:fixed; top:-12px; pointer-events:none; z-index:25; animation:tombe linear forwards}
+  @keyframes tombe{to{transform:translate(var(--dx),105vh) rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){ .cabin{animation-duration:80s} .flap.tick,.sonnette.ding svg{animation:none} .flocon{display:none} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <button class="moon" id="moon" aria-label="La lune"></button>
+  <div class="cable">
+    <button class="cabin" id="cabin" aria-label="Une cabine de téléphérique passe">
+      <svg viewBox="0 0 44 52" aria-hidden="true">
+        <line x1="22" y1="0" x2="22" y2="14" stroke="#C9A24B" stroke-width="2"/>
+        <circle cx="22" cy="4" r="4" fill="#C9A24B"/>
+        <rect x="4" y="14" width="36" height="32" rx="5" fill="#C8372D"/>
+        <rect x="9" y="19" width="11" height="11" rx="1.5" fill="#F3EAD7"/>
+        <rect x="24" y="19" width="11" height="11" rx="1.5" fill="#F3EAD7"/>
+        <text x="22" y="43" font-size="7" fill="#F3EAD7" text-anchor="middle" font-family="Josefin Sans" font-weight="600">2027</text>
+      </svg>
+    </button>
+  </div>
+  <svg class="peaks" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+    <polygon points="0,200 0,120 70,40 130,110 190,30 260,120 320,60 400,130 400,200" fill="#2E4470"/>
+    <polygon points="70,40 52,62 64,58 74,66 86,56" fill="#F3EAD7"/>
+    <polygon points="190,30 168,58 182,52 192,62 206,50" fill="#F3EAD7"/>
+    <polygon points="320,60 304,80 316,76 324,84 336,74" fill="#F3EAD7"/>
+    <polygon points="0,200 0,160 90,110 170,160 250,100 330,150 400,120 400,200" fill="#14203A"/>
+  </svg>
+  <div class="wrap">
+    <p class="kicker">Grand Hôtel des Neiges</p>
+    <h1>Réveillon</h1>
+    <p class="date">31 · XII · 2026</p>
+    <div class="board" role="timer" aria-label="Compte à rebours jusqu’à minuit">
+      <div class="unit"><div class="flap" id="cd-d">00</div><span class="label">Jours</span></div>
+      <div class="unit"><div class="flap" id="cd-h">00</div><span class="label">Heures</span></div>
+      <div class="unit"><div class="flap" id="cd-m">00</div><span class="label">Min</span></div>
+      <div class="unit"><div class="flap" id="cd-s">00</div><span class="label">Sec</span></div>
+    </div>
+    <p class="departs" id="departs">Dernier départ pour <span>2027</span></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 1. Prénom -->
+  <section class="carte" id="c-prenom" hidden>
+    <h2>Ton prénom</h2>
+    <form id="connexion" class="ligne" novalidate>
+      <input type="text" id="prenom" autocomplete="given-name" placeholder="Ex. Camille" maxlength="80" aria-label="Ton prénom">
+      <button class="btn plein" id="entrer" type="submit">Entrer</button>
+    </form>
+    <div id="nouveau" hidden>
+      <p class="msg" id="nouveau-texte"></p>
+      <div class="ligne" style="margin-top:10px">
+        <button class="btn plein" id="inscrire" type="button">Oui, m’ajouter</button>
+        <button class="lien" id="corriger" type="button">Corriger</button>
+      </div>
+    </div>
+    <p class="msg" id="msg-prenom" hidden></p>
+  </section>
+
+  <!-- 2. Réponse -->
+  <section class="carte" id="c-reponse" hidden>
+    <div class="bonjour"><h2 id="bonjour">Bonsoir</h2><button class="lien" id="pas-moi" type="button">Pas toi ?</button></div>
+    <p style="margin:12px 0 10px">Tu viens ?</p>
+    <div class="choix" id="viens">
+      <button type="button" data-v="oui" aria-pressed="false">Je viens</button>
+      <button type="button" data-v="non" aria-pressed="false">Je ne viens pas</button>
+    </div>
+    <p class="msg" id="msg-reponse" hidden></p>
+  </section>
+
+  <div id="si-viens" hidden>
+    <!-- 3. Thème -->
+    <section class="carte">
+      <h2>Le thème<small id="etat-vote"></small></h2>
+      <div class="themes" id="themes"></div>
+      <p class="msg" id="msg-theme" hidden></p>
+    </section>
+
+    <!-- 4. Avec qui -->
+    <section class="carte">
+      <h2>Avec qui ?</h2>
+      <label class="case"><input type="checkbox" id="adulte"> Je viens avec un adulte</label>
+      <div class="rangee">
+        <span>Enfants</span>
+        <div class="stepper">
+          <button type="button" id="moins" aria-label="Un enfant de moins">−</button>
+          <output id="enfants" aria-live="polite">0</output>
+          <button type="button" id="plus" aria-label="Un enfant de plus">+</button>
+        </div>
+      </div>
+      <p class="msg" id="msg-accomp" hidden></p>
+    </section>
+
+    <!-- 5. Ce que j'apporte -->
+    <section class="carte">
+      <h2>J’apporte</h2>
+      <form id="apport" class="champs" novalidate>
+        <input type="text" id="plat" placeholder="Un plat (facultatif)" maxlength="120" aria-label="Un plat">
+        <div class="choix" id="type-plat">
+          <button type="button" data-v="sale" aria-pressed="false">Salé</button>
+          <button type="button" data-v="sucre" aria-pressed="false">Sucré</button>
+        </div>
+        <input type="text" id="boisson" placeholder="Une boisson (facultatif)" maxlength="120" aria-label="Une boisson">
+        <button class="btn plein" id="enregistrer" type="submit">Enregistrer</button>
+      </form>
+      <p class="msg" id="msg-apport" hidden></p>
+    </section>
+
+    <!-- 6. Qui apporte quoi -->
+    <section class="carte">
+      <h2>Qui apporte quoi</h2>
+      <ul class="buffet" id="buffet"></ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>★★★★★</p>
+  <p>Grand Hôtel des Neiges · Une seule nuit d’ouverture</p>
+</footer>
+
+<button class="sonnette" id="sonnette" aria-label="Sonner le concierge">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24h24" stroke="#C9A24B" stroke-width="2.2" stroke-linecap="round"/><path d="M6 22a10 10 0 0 1 20 0z" fill="#C9A24B"/><circle cx="16" cy="10" r="2" fill="#E6CF8E"/></svg>
+</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../config.js" onerror="window.REVEILLON={}"></script>
+<script>
+// =====================================================================
+//  Mode démo : imite les fonctions Supabase de schema.sql utilisées ici
+//  (copie de la V1, mêmes données « reveillon-demo »). Seulement si config.js est vide.
+// =====================================================================
+window.Mock = (() => {
+  const K = "reveillon-demo";
+  const neuf = () => ({ settings: { vote_deadline: null, admin_key: "demo" }, themes: [], guests: [] });
+  const charger = () => { try { return JSON.parse(localStorage.getItem(K)) || neuf(); } catch (e) { return neuf(); } };
+  const garder = db => { try { localStorage.setItem(K, JSON.stringify(db)); } catch (e) {} };
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  const jeton = () => uid().replace(/-/g, "");
+  const nn = s => { s = (s || "").trim(); return s || null; };
+  const echec = m => { throw new Error(m); };
+  const maintenant = () => new Date().toISOString();
+  const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  const invite = (db, t) => db.guests.find(g => g.token === t) || echec("lien_invalide");
+  const themesJson = db => db.themes.slice()
+    .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
+    .map(t => ({ ...t, votes: db.guests.filter(g => g.theme_id === t.id).length }));
+  const participantsJson = (db, moi) => db.guests.slice().sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+    .map(g => ({ name: g.name, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at,
+                 photo: g.photo || null, attending_at: g.attending_at || null, plus_adulte: !!g.plus_adulte, enfants: g.enfants || 0,
+                 moi: !!moi && g.token === moi }));
+  const arrivee = (g, rep) => rep === "oui" ? (g.attending === "oui" && g.attending_at) || maintenant() : null;
+
+  const fns = {
+    guest_get(db, a) {
+      const g = invite(db, a.p_token);
+      return { guest: { name: g.name, theme_id: g.theme_id, food: g.food, food_type: g.food_type, drink: g.drink, attending: g.attending || null, answered: !!g.contribution_at,
+                        plus_adulte: !!g.plus_adulte, enfants: g.enfants || 0 },
+               deadline: db.settings.vote_deadline, themes: themesJson(db) };
+    },
+    guest_login(db, a) {
+      const n = norm(a.p_name);
+      if (!n) echec("prenom_manquant");
+      let t = db.guests.filter(g => norm(g.name) === n);
+      if (!t.length) t = db.guests.filter(g => norm(g.name).split(" ")[0] === n);
+      if (t.length > 1) echec("prenom_ambigu");
+      if (!t.length) {
+        const propre = (a.p_name || "").replace(/\s+/g, " ").trim();
+        if (propre.length > 80) echec("prenom_trop_long");
+        if (!a.p_create) echec("prenom_inconnu");
+        const nom = propre === propre.toLowerCase() ? propre.replace(/(^|[^\p{L}\p{N}])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : propre;
+        const g = { id: uid(), token: jeton(), name: nom, theme_id: null, voted_at: null, food: null, food_type: null, drink: null,
+          attending: null, contribution_at: null, contribution_by: null, self_registered: true, created_at: maintenant() };
+        db.guests.push(g);
+        return { token: g.token, name: g.name, created: true };
+      }
+      return { token: t[0].token, name: t[0].name, created: false };
+    },
+    guest_vote(db, a) {
+      if (invite(db, a.p_token).attending !== "oui") echec("pas_inscrit");
+      const d = db.settings.vote_deadline;
+      if (d && Date.now() > new Date(d).getTime()) echec("vote_clos");
+      if (!db.themes.some(t => t.id === a.p_theme)) echec("theme_inconnu");
+      const g = invite(db, a.p_token); g.theme_id = a.p_theme; g.voted_at = maintenant();
+    },
+    guest_save_contribution(db, a) {
+      const g = invite(db, a.p_token);
+      if (g.attending !== "oui") echec("pas_inscrit");
+      const food = nn(a.p_food);
+      Object.assign(g, { food, food_type: food ? (a.p_food_type || null) : null, drink: nn(a.p_drink), contribution_at: maintenant(), contribution_by: "invite" });
+    },
+    guest_set_attending(db, a) {
+      if (a.p_attending !== "oui" && a.p_attending !== "non") echec("reponse_manquante");
+      const g = invite(db, a.p_token);
+      g.attending_at = arrivee(g, a.p_attending);
+      g.attending = a.p_attending;
+      if (a.p_attending === "non") Object.assign(g, { theme_id: null, voted_at: null, food: null, food_type: null, drink: null, contribution_at: null, contribution_by: null,
+        plus_adulte: false, enfants: 0 });
+    },
+    participants(db, a) {
+      if (!(db.guests.some(g => g.token === a.p_token) || a.p_key === db.settings.admin_key)) echec("lien_invalide");
+      return participantsJson(db, a.p_token);
+    },
+    guest_set_accomp(db, a) {
+      const g = invite(db, a.p_token);
+      if (g.attending !== "oui") echec("pas_inscrit");
+      const e = a.p_enfants;
+      if (!Number.isInteger(e) || e < 0 || e > 10) echec("enfants_invalide");
+      g.plus_adulte = !!a.p_adulte; g.enfants = e;
+    },
+  };
+
+  return {
+    async call(fn, args) {
+      if (!fns[fn]) throw new Error("fonction_inconnue");
+      const db = charger();
+      const r = fns[fn](db, args || {});
+      garder(db);
+      return r === undefined ? null : JSON.parse(JSON.stringify(r));
+    },
+  };
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const CFG = window.REVEILLON || {};
+  const DEMO = !(CFG.supabaseUrl && CFG.supabaseKey);
+  const $ = id => document.getElementById(id);
+  const MEMO = "reveillon-invite"; // même mémoire que la V1 : un invité déjà connecté est reconnu
+
+  // ---------- Supabase (ou mode démo)
+  async function rpc(fn, args = {}) {
+    if (DEMO) return window.Mock.call(fn, args);
+    const headers = { "Content-Type": "application/json", apikey: CFG.supabaseKey };
+    if (CFG.supabaseKey.startsWith("eyJ")) headers.Authorization = "Bearer " + CFG.supabaseKey;
+    let r;
+    try { r = await fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers, body: JSON.stringify(args) }); }
+    catch (e) { throw new Error("reseau"); }
+    const texte = await r.text();
+    let corps = null; try { corps = texte ? JSON.parse(texte) : null; } catch (e) {}
+    if (!r.ok) throw new Error((corps && corps.message) || "HTTP " + r.status);
+    return corps;
+  }
+  const MESSAGES = {
+    lien_invalide: "On ne te retrouve pas dans la liste. Entre ton prénom.",
+    prenom_manquant: "Écris ton prénom.",
+    prenom_trop_long: "Ce prénom est trop long.",
+    prenom_ambigu: "Plusieurs invités ont ce prénom. Ajoute l’initiale de ton nom (ex. « Marie D. »).",
+    enfants_invalide: "Entre 0 et 10 enfants.",
+    vote_clos: "Le vote est clos.",
+    theme_inconnu: "Ce thème n’existe plus. Recharge la page.",
+    pas_inscrit: "Indique d’abord que tu viens.",
+    reseau: "Pas de connexion. Réessaie.",
+  };
+  const erreur = e => MESSAGES[e && e.message] || "Petit souci (" + (e && e.message) + "). Réessaie.";
+  function msg(id, texte, type = "ok") { const n = $(id); n.hidden = !texte; n.className = "msg " + type; n.textContent = texte || ""; }
+  const lire = () => { try { return localStorage.getItem(MEMO) || ""; } catch (e) { return ""; } };
+  const ecrire = t => { try { t ? localStorage.setItem(MEMO, t) : localStorage.removeItem(MEMO); } catch (e) {} };
+  const photoSure = s => (typeof s === "string" && /^(data:image\/(jpeg|png|webp|gif);base64,|https:\/\/)/.test(s)) ? s : null;
+  function el(tag, props = {}, ...enfants) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+    }
+    enfants.flat().forEach(c => { if (c !== null && c !== undefined && c !== false) n.append(c); });
+    return n;
+  }
+  if (DEMO) document.body.prepend(el("div", { class: "demo", text: "Mode démo : les données restent dans ce navigateur." }));
+
+  // Ancien lien personnel ?i=… : on mémorise le jeton
+  const iUrl = new URLSearchParams(location.search).get("i");
+  if (iUrl) ecrire(iUrl);
+  let jeton = lire(), etat = null, typePlat = null, enfants = 0;
+
+  // ---------- 1. Prénom
+  const nouveau = v => { $("nouveau").hidden = !v; $("entrer").hidden = !!v; $("prenom").readOnly = !!v; };
+  async function entrer(creer) {
+    const prenom = $("prenom").value.trim();
+    if (!prenom) { msg("msg-prenom", erreur(new Error("prenom_manquant")), "erreur"); return; }
+    $("entrer").disabled = $("inscrire").disabled = true;
+    try {
+      const r = await rpc("guest_login", { p_name: prenom, p_create: creer });
+      ecrire(r.token); jeton = r.token; nouveau(false); msg("msg-prenom", "");
+      if (/paillette/i.test(prenom)) pluie(140, ["#C9A24B", "#E6CF8E", "#FFF6DA"], 2.5);
+      await charger();
+    } catch (e) {
+      if (e.message === "prenom_inconnu") {
+        msg("msg-prenom", "");
+        $("nouveau-texte").textContent = "« " + prenom + " » n’est pas encore dans la liste. C’est bien toi ?";
+        nouveau(true);
+      } else { nouveau(false); msg("msg-prenom", erreur(e), "erreur"); }
+    }
+    $("entrer").disabled = $("inscrire").disabled = false;
+  }
+  $("connexion").addEventListener("submit", ev => { ev.preventDefault(); entrer(false); });
+  $("inscrire").addEventListener("click", () => entrer(true));
+  $("corriger").addEventListener("click", () => { nouveau(false); $("prenom").focus(); });
+  $("pas-moi").addEventListener("click", () => { ecrire(""); jeton = ""; etat = null; afficher(); $("prenom").value = ""; $("prenom").focus(); });
+
+  // ---------- Chargement
+  async function charger() {
+    if (!jeton) return afficher();
+    try {
+      const [g, p] = await Promise.all([rpc("guest_get", { p_token: jeton }), rpc("participants", { p_token: jeton })]);
+      etat = { ...g, participants: p || [] };
+    } catch (e) {
+      if (e.message === "lien_invalide") { ecrire(""); jeton = ""; etat = null; msg("msg-prenom", erreur(e), "erreur"); }
+      else msg(jeton ? "msg-reponse" : "msg-prenom", erreur(e), "erreur");
+    }
+    afficher();
+  }
+
+  function afficher() {
+    const connu = !!(jeton && etat);
+    $("c-prenom").hidden = connu;
+    $("c-reponse").hidden = !connu;
+    if (!connu) { $("si-viens").hidden = true; return; }
+    const g = etat.guest;
+    $("bonjour").textContent = "Bonsoir " + g.name.split(" ")[0];
+    $("viens").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === g.attending)));
+    $("si-viens").hidden = g.attending !== "oui";
+    if (g.attending === "oui") { themes(); accomp(); apport(); buffet(); }
+  }
+
+  // ---------- 2. Je viens / je ne viens pas
+  $("viens").addEventListener("click", async ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    const v = b.dataset.v, g = etat.guest;
+    if (v === g.attending) return;
+    if (v === "non" && (g.theme_id || g.food || g.drink) && !confirm("Ton vote et ton apport seront effacés. On continue ?")) return;
+    try {
+      await rpc("guest_set_attending", { p_token: jeton, p_attending: v });
+      msg("msg-reponse", v === "oui" ? "Parfait, ta chambre est réservée !" : "Dommage ! Tu peux changer d’avis ici.");
+      await charger();
+    } catch (e) { msg("msg-reponse", erreur(e), "erreur"); }
+  });
+
+  // ---------- 3. Thème
+  function themes() {
+    const ouvert = !etat.deadline || Date.now() <= new Date(etat.deadline).getTime();
+    const liste = etat.themes || [], max = Math.max(0, ...liste.map(t => t.votes));
+    const gagnant = !ouvert && max > 0 ? liste.find(t => t.votes === max) : null;
+    $("etat-vote").textContent = !liste.length ? "" : ouvert
+      ? (etat.deadline ? "Vote jusqu’au " + new Date(etat.deadline).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "Touche ton préféré")
+      : gagnant ? "Vote clos · Thème retenu : " + gagnant.name : "Vote clos";
+    const box = $("themes"); box.textContent = "";
+    if (!liste.length) { box.append(el("p", { class: "vide", text: "Les thèmes arrivent bientôt." })); return; }
+    liste.forEach(t => {
+      const img = photoSure(t.photo);
+      box.append(el("button", { type: "button", class: "theme", "aria-pressed": String(t.id === etat.guest.theme_id), disabled: !ouvert,
+          onclick: () => voter(t.id) },
+        img ? el("img", { src: img, alt: "" }) : el("span", { class: "vignette" }),
+        el("span", {}, el("b", { text: t.name }), t.description ? el("small", { text: t.description }) : null),
+        el("span", { class: "nb", text: t.votes + (t.votes > 1 ? " votes" : " vote") })));
+    });
+  }
+  async function voter(id) {
+    if (id === etat.guest.theme_id) return;
+    try { await rpc("guest_vote", { p_token: jeton, p_theme: id }); msg("msg-theme", "Vote enregistré."); await charger(); }
+    catch (e) { msg("msg-theme", erreur(e), "erreur"); }
+  }
+
+  // ---------- 4. Avec qui (enregistré aussitôt)
+  function accomp() { $("adulte").checked = !!etat.guest.plus_adulte; enfants = etat.guest.enfants || 0; $("enfants").textContent = enfants; }
+  async function sauverAccomp() {
+    $("enfants").textContent = enfants;
+    try {
+      await rpc("guest_set_accomp", { p_token: jeton, p_adulte: $("adulte").checked, p_enfants: enfants });
+      etat.guest.plus_adulte = $("adulte").checked; etat.guest.enfants = enfants;
+      msg("msg-accomp", "C’est noté.");
+    } catch (e) { msg("msg-accomp", erreur(e), "erreur"); accomp(); }
+  }
+  $("adulte").addEventListener("change", sauverAccomp);
+  $("moins").addEventListener("click", () => { if (enfants > 0) { enfants--; sauverAccomp(); } });
+  $("plus").addEventListener("click", () => { if (enfants < 10) { enfants++; sauverAccomp(); } });
+
+  // ---------- 5. Ce que j'apporte
+  const choisirType = v => { typePlat = v; $("type-plat").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v))); };
+  function apport() { const g = etat.guest; $("plat").value = g.food || ""; $("boisson").value = g.drink || ""; choisirType(g.food_type || null); }
+  $("type-plat").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) choisirType(typePlat === b.dataset.v ? null : b.dataset.v); });
+  $("apport").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    $("enregistrer").disabled = true;
+    try {
+      await rpc("guest_save_contribution", { p_token: jeton, p_food: $("plat").value, p_food_type: typePlat, p_drink: $("boisson").value });
+      msg("msg-apport", "Merci ! C’est enregistré.");
+      await charger();
+    } catch (e) { msg("msg-apport", erreur(e), "erreur"); }
+    $("enregistrer").disabled = false;
+  });
+
+  // ---------- 6. Qui apporte quoi (seulement ceux qui viennent et apportent quelque chose)
+  function buffet() {
+    const ul = $("buffet"); ul.textContent = "";
+    const qui = etat.participants.filter(p => p.attending === "oui" && (p.food || p.drink));
+    if (!qui.length) { ul.append(el("li", { class: "vide", text: "Personne n’a encore rien indiqué. À toi de lancer le buffet !" })); return; }
+    qui.forEach(p => {
+      const plat = p.food ? p.food + (p.food_type === "sale" ? " (salé)" : p.food_type === "sucre" ? " (sucré)" : "") : null;
+      ul.append(el("li", {}, el("b", { text: p.name }), el("span", { text: [plat, p.drink].filter(Boolean).join(" · ") })));
+    });
+  }
+
+  charger();
+  setInterval(() => { if (!document.hidden && jeton && etat) charger(); }, 30000);
+
+  // ---------- Compte à rebours jusqu'à minuit (confettis à minuit pile)
+  const MINUIT = new Date(2027, 0, 1, 0, 0, 0).getTime();
+  const cd = { d: $("cd-d"), h: $("cd-h"), m: $("cd-m"), s: $("cd-s") }, prev = {};
+  let fete = false;
+  const pad = n => String(n).padStart(2, "0");
+  function tic() {
+    const diff = Math.max(0, MINUIT - Date.now());
+    const v = { d: Math.floor(diff / 864e5), h: Math.floor(diff / 36e5) % 24, m: Math.floor(diff / 6e4) % 60, s: Math.floor(diff / 1e3) % 60 };
+    for (const k in v) { const t = pad(v[k]); if (prev[k] !== t) { cd[k].textContent = t; cd[k].classList.remove("tick"); void cd[k].offsetWidth; cd[k].classList.add("tick"); prev[k] = t; } }
+    if (diff === 0 && !fete) {
+      fete = true;
+      $("departs").textContent = "Bonne année ! Le téléphérique est arrivé en 2027.";
+      pluie(160, ["#C9A24B", "#E6CF8E", "#F3EAD7", "#C8372D"], 3);
+    }
+  }
+  tic(); setInterval(tic, 1000);
+
+  // =========================================================
+  //  Easter eggs (repris de la première version)
+  // =========================================================
+  let toastT;
+  function dire(t) { const n = $("toast"); n.textContent = t; n.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => n.classList.remove("show"), 3200); }
+
+  // 1. La cabine du téléphérique
+  const cabine = [
+    "Cabine n°2027, direction minuit. Ceinture de paillettes obligatoire.",
+    "Le liftier te salue. Il a déjà mis les bulles au frais.",
+    "Pas de forfait demandé : ton sourire suffit.",
+    "Tu as attrapé la cabine ! Les suivants prendront le tire-fesses.",
+  ];
+  let iCab = 0;
+  $("cabin").addEventListener("click", () => dire(cabine[iCab++ % cabine.length]));
+
+  // 2. La sonnette du concierge
+  let audio;
+  function ding() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      [1318.5, 2637].forEach((f, k) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(k ? .05 : .18, audio.currentTime);
+        g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + 1.4);
+        o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 1.5);
+      });
+    } catch (e) {}
+    const b = $("sonnette"); b.classList.remove("ding"); void b.offsetWidth; b.classList.add("ding");
+  }
+  const concierge = [
+    "Le concierge arrive. Il ajuste son nœud papillon.",
+    "« Monsieur, Madame désire ? Un glaçon ? Une paillette ? »",
+    "Room service fermé : tout le monde est déjà sur la piste.",
+    "Le vestiaire n’accepte pas les soucis.",
+    "Réclamation enregistrée. Elle sera traitée en 2027.",
+    "Psst… touche la lune cinq fois de suite.",
+    "Psst… essaie de mettre « paillettes » dans ton prénom.",
+  ];
+  let iCon = 0;
+  $("sonnette").addEventListener("click", () => { ding(); dire(concierge[iCon++ % concierge.length]); });
+
+  // 3. La lune, cinq fois de suite : tempête de neige
+  let lune = 0, luneT;
+  $("moon").addEventListener("click", () => {
+    lune++; clearTimeout(luneT); luneT = setTimeout(() => lune = 0, 2000);
+    if (lune === 5) { lune = 0; pluie(140, ["#FFFFFF", "#F3EAD7"], 1); dire("Alerte météo : 40 cm de poudreuse sur le salon."); }
+  });
+
+  // 4. Taper « neige » ou « paillettes » au clavier (hors champs)
+  let frappe = "";
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input, textarea")) return;
+    frappe = (frappe + (e.key || "")).toLowerCase().slice(-12);
+    if (frappe.endsWith("neige")) pluie(120, ["#FFFFFF", "#F3EAD7"], 1);
+    if (frappe.endsWith("paillettes")) pluie(140, ["#C9A24B", "#E6CF8E", "#FFF6DA"], 2.5);
+  });
+
+  function pluie(n, couleurs, taille) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (let k = 0; k < n; k++) {
+      const f = document.createElement("span"); f.className = "flocon";
+      const s = (2 + Math.random() * 5) * (taille > 1 ? .8 : 1);
+      Object.assign(f.style, { left: Math.random() * 100 + "vw", width: s + "px", height: (taille > 1 ? s * 1.6 : s) + "px",
+        background: couleurs[k % couleurs.length], borderRadius: taille > 1 ? "1px" : "50%",
+        animationDuration: (3 + Math.random() * 4) + "s", animationDelay: Math.random() * 1.5 + "s" });
+      f.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+      document.body.appendChild(f); setTimeout(() => f.remove(), 9000);
+    }
+  }
+
+  // 5. Pour les curieux qui ouvrent la console
+  console.log("%cGrand Hôtel des Neiges", "font:28px Limelight,serif;color:#C8372D");
+  console.log("%cTu fouilles dans les coulisses ? La Direction apprécie. Mot de passe du vestiaire : « paillettes ».", "color:#C9A24B");
+})();
+</script>
+</body>
+</html>
