@@ -196,6 +196,9 @@
   .connexion label{font-size:12px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:var(--or-pale)}
   .connexion .btn{width:100%; margin-top:4px}
   .note{font-size:14px; opacity:.8; margin-top:14px}
+  .inscrits{margin-top:16px; padding-top:14px; border-top:1px dashed var(--or); font-size:15px}
+  .inscrits b{font-family:var(--f-deco); font-weight:400; font-size:30px; color:var(--or-pale); margin-right:6px; vertical-align:-3px}
+  .inscrits:empty{display:none}
   .bonjour{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
   .bonjour h2{margin:0}
 
@@ -317,6 +320,7 @@
       <button type="button" data-v="non" aria-pressed="false">Je ne viens pas</button>
     </div>
     <p class="msg" id="msg-reponse" hidden></p>
+    <p class="inscrits" id="inscrits" aria-live="polite"></p>
   </section>
 
   <div id="si-viens" hidden>
@@ -576,6 +580,7 @@ window.Mock = (() => {
     $("viens").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === g.attending)));
     $("si-viens").hidden = g.attending !== "oui";
     habiller(g.attending === "oui" ? g.theme_id : null);
+    inscrits();
     if (g.attending === "oui") { themes(); accomp(); apport(); buffet(); }
   }
 
@@ -688,6 +693,15 @@ window.Mock = (() => {
     setTimeout(() => { tp.className = ""; document.body.classList.remove("secoue"); enEffet = false; }, 1850);
   }
 
+  // Nombre de personnes inscrites : invités qui viennent + partenaires + enfants
+  function inscrits() {
+    const box = $("inscrits"); box.textContent = "";
+    const n = etat.participants.filter(p => p.attending === "oui")
+      .reduce((t, p) => t + 1 + (p.plus_adulte ? 1 : 0) + (p.enfants || 0), 0);
+    if (!n) { box.textContent = "Personne n’est encore inscrit : à toi d’ouvrir le bal !"; return; }
+    box.append(el("b", { text: String(n) }), n > 1 ? "personnes inscrites (avec les accompagnants)" : "personne inscrite");
+  }
+
   // ---------- 2. Je viens / je ne viens pas
   $("viens").addEventListener("click", async ev => {
     const b = ev.target.closest("button"); if (!b) return;
@@ -737,6 +751,8 @@ window.Mock = (() => {
     try {
       await rpc("guest_set_accomp", { p_token: jeton, p_adulte: $("adulte").checked, p_enfants: enfants });
       etat.guest.plus_adulte = $("adulte").checked; etat.guest.enfants = enfants;
+      const moi = etat.participants.find(x => x.moi); if (moi) { moi.plus_adulte = etat.guest.plus_adulte; moi.enfants = enfants; }
+      inscrits();
       msg("msg-accomp", "C’est noté.");
     } catch (e) { msg("msg-accomp", erreur(e), "erreur"); accomp(); }
   }
